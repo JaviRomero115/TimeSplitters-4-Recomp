@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "title": "TimeSplitters 4 PS3 demo",
+  "files": [
+    {
+      "path": "EBOOT.ELF",
+      "size": 46003295,
+      "sha256": "f9a3a6003a0eae8a459cbd3c38ad987a8e8ab17d6f153c5a998b2841b53123e2",
+      "category": "elf"
+    },
+    {
+      "path": "USRDIR/pak/cell/fsys.pak",
+      "size": 585736,
+      "sha256": "808477f384e014d608fafeb6cc63cab9c832f54ce057ae8066ecc9dacf740afa",
+      "category": "data"
+    },
+    {
+      "path": "USRDIR/pak/cell/fsys.pak.00",
+      "size": 1073605392,
+      "sha256": "bc99758c5b81b8f8be90be97d23f7f862b3f086ffe89348b00120ce9c123b98a",
+      "category": "data"
+    },
+    {
+      "path": "USRDIR/pak/cell/fsys.pak.01",
+      "size": 876869824,
+      "sha256": "d9d3d8e5ff7145dda7a645dfb59d02308a9e7ef7bd1af6fd8164dff0e1dc749d",
+      "category": "data"
+    },
+    {
+      "path": "USRDIR/pak/cell/fsys.pak.02",
+      "size": 286472688,
+      "sha256": "b4abe13f2afda0349bfbd28be9b654de6018e0468ce1eb7f8860fb8ffe2a37ee",
+      "category": "data"
+    },
+    {
+      "path": "USRDIR/pak/cell/fsys.pak.str",
+      "size": 2126834,
+      "sha256": "7b740aad9f066f61e05a96349a3f691fafb3b61cf8bb83c9db88e98d897fcdaa",
+      "category": "data"
+    },
+    {
+      "path": "USRDIR/ts/anim_cl_v21/weapons/doubleshotgun/doublesg_arms_melee/anim.rac",
+      "size": 3096,
+      "sha256": "e6eb94de4113c85ed3f3689c97e5c8be3a2fb7b6b80995f13583f094cc5c4a4d",
+      "category": "patch"
+    },
+    {
+      "path": "USRDIR/ts/anim_cl_v21/weapons/doubleshotgun/doublesg_arms_melee/anim.rax",
+      "size": 3096,
+      "sha256": "e6eb94de4113c85ed3f3689c97e5c8be3a2fb7b6b80995f13583f094cc5c4a4d",
+      "category": "patch"
+    },
+    {
+      "path": "USRDIR/ts/anim_cl_v21/weapons/doubleshotgun/doublesg_arms_melee/anim.s",
+      "size": 29834,
+      "sha256": "63e1996b2056e36e0fe07201a38eea5fce0946ce86f5bea916b56fce94ccbef9",
+      "category": "patch"
+    },
+    {
+      "path": "USRDIR/ts/anim_cl_v21/weapons/doubleshotgun/doublesg_melee/anim.rac",
+      "size": 912,
+      "sha256": "e4d86e799bd736c09a286e27ba9c171478c031465e4b34e57b05f9ac4bd77feb",
+      "category": "patch"
+    },
+    {
+      "path": "USRDIR/ts/anim_cl_v21/weapons/doubleshotgun/doublesg_melee/anim.rax",
+      "size": 912,
+      "sha256": "e4d86e799bd736c09a286e27ba9c171478c031465e4b34e57b05f9ac4bd77feb",
+      "category": "patch"
+    },
+    {
+      "path": "USRDIR/ts/anim_cl_v21/weapons/doubleshotgun/doublesg_melee/anim.s",
+      "size": 9958,
+      "sha256": "816da6a594644b70871582104136438a88353139e841b1c107f9f881f46e4a2b",
+      "category": "patch"
+    }
+  ],
+  "firmware": {
+    "size": 35131,
+    "path": "sys/external/flashATRAC.pic",
+    "sha256": "1edf54e1323dd736b71958ca56307d536dedc7c05ccb0dd3b2a3be1af5b50e30"
+  },
+  "originalExecutable": {
+    "path": "USRDIR/EBOOT.BIN",
+    "size": 46006032,
+    "sha256": "42d18ee232d7f81b2fc2f1a6e198050de7b6cf340e9b7b03bce6ee24cb1d1afe",
+    "category": "self"
+  }
+}

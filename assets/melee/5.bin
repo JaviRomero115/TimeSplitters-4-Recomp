@@ -1,0 +1,256 @@
+filestart:
+
+# Resource file header
+    .int (relocationtable-filestart) # relocation table
+    .int 1 # FileType
+    .int 21 # DataFormatVersion
+relocation_0:
+    .int (filedatastart - filestart) # fileData
+
+# File Data
+filedatastart:
+    .byte 0 # flags
+    .byte 0 # numTags
+    .short 8 # numJoints
+    .short 0 # numDataChannels
+    .short 0 # numCamChannels
+    .float 0.0000000000e+00 # startTime
+    .float 1.0000000000e+00 # endTime
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00  # base translation
+
+# after here, the game side structure splits into either the small or large variant (SAnimDefSmall/SAnimDefLarge)
+    .offset16 (animChannels0 - filedatastart) 4 # animChannels
+    .short 0 # no dataChannels
+    .short 0 # no camChannels
+    .short 0 # no animTags
+
+
+# header done
+.balign 4
+animChannels0:
+    .int 3361867 # Hash of original name
+    .offset16 (channel0_pos - filedatastart) 4 # channel data
+    .offset16 (channel0_rot - filedatastart) 4 # channel data
+
+    .int -2128650569 # Hash of original name
+    .offset16 (channel1_pos - filedatastart) 4 # channel data
+    .offset16 (channel1_rot - filedatastart) 4 # channel data
+
+    .int 71343992 # Hash of original name
+    .offset16 (channel2_pos - filedatastart) 4 # channel data
+    .offset16 (channel2_rot - filedatastart) 4 # channel data
+
+    .int -1662241029 # Hash of original name
+    .offset16 (channel3_pos - filedatastart) 4 # channel data
+    .offset16 (channel3_rot - filedatastart) 4 # channel data
+
+    .int 1479401387 # Hash of original name
+    .offset16 (channel4_pos - filedatastart) 4 # channel data
+    .offset16 (channel4_rot - filedatastart) 4 # channel data
+
+    .int 462187486 # Hash of original name
+    .offset16 (channel5_pos - filedatastart) 4 # channel data
+    .offset16 (channel5_rot - filedatastart) 4 # channel data
+
+    .int -627419339 # Hash of original name
+    .offset16 (channel6_pos - filedatastart) 4 # channel data
+    .offset16 (channel6_rot - filedatastart) 4 # channel data
+
+    .int -627419329 # Hash of original name
+    .offset16 (channel7_pos - filedatastart) 4 # channel data
+    .offset16 (channel7_rot - filedatastart) 4 # channel data
+
+
+# joint channel headers done
+# base
+.balign 4
+channel0_pos:
+    .option alignoff
+    .short 1 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float -2.3775053024e-01, 1.6815218329e-01, -4.3117787689e-02  # (null)
+    .option alignon
+.balign 4
+channel0_rot:
+    .option alignoff
+    .short 1 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .option alignon
+# Gun_Body
+.balign 4
+channel1_pos:
+    .option alignoff
+    .short 12 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 6.0612220317e-02, 1.8552089110e-02, 2.0837637782e-01  # (null)
+    .float 6.6666670144e-02 # Frame 1 (0.0667)
+    .float 1.8488685787e-01, -8.0406509340e-02, 1.8962213397e-01  # (null)
+    .float 1.3333334029e-01 # Frame 2 (0.1333)
+    .float 2.7110159397e-01, 6.5938401967e-03, 2.2051553428e-01  # (null)
+    .float 2.0000000298e-01 # Frame 3 (0.2000)
+    .float 2.9779800773e-01, -8.8679594919e-03, 2.7755740285e-01  # (null)
+    .float 3.3333334327e-01 # Frame 4 (0.3333)
+    .float 2.8214469552e-01, -6.4269602299e-03, 2.6960718632e-01  # (null)
+    .float 4.0000000596e-01 # Frame 5 (0.4000)
+    .float 2.8377342224e-01, 3.0534898397e-03, 1.9812048972e-01  # (null)
+    .float 4.6666666865e-01 # Frame 6 (0.4667)
+    .float 2.9003673792e-01, -1.0561879724e-02, 1.6486243904e-01  # (null)
+    .float 5.3333336115e-01 # Frame 7 (0.5333)
+    .float 2.5524148345e-01, -2.4923078716e-02, 1.7972190678e-01  # (null)
+    .float 6.0000002384e-01 # Frame 8 (0.6000)
+    .float 1.8755353987e-01, -3.0929587781e-02, 1.9438205659e-01  # (null)
+    .float 6.6666668653e-01 # Frame 9 (0.6667)
+    .float 1.0655265301e-01, -2.0153848454e-02, 1.8982787430e-01  # (null)
+    .float 8.0000001192e-01 # Frame 10 (0.8000)
+    .float 7.7492415905e-02, -5.4734698497e-03, 2.0277774334e-01  # (null)
+    .float 9.8333334923e-01 # Frame 11 (0.9833)
+    .float 6.1731200665e-02, 1.7359400168e-02, 2.0810031891e-01  # (null)
+    .option alignon
+.balign 4
+channel1_rot:
+    .option alignoff
+    .short 14 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .float 6.6666670144e-02 # Frame 1 (0.0667)
+    .float -5.9011589736e-02, 6.1756169796e-01, -2.0185548067e-01, 7.5788503885e-01  # (null)
+    .float 1.3333334029e-01 # Frame 2 (0.1333)
+    .float 7.7000808716e-01, -5.6988167763e-01, 2.3084269464e-01, -1.7039366066e-01  # (null)
+    .float 2.0000000298e-01 # Frame 3 (0.2000)
+    .float 8.1931418180e-01, -4.9220219254e-01, 2.8253415227e-01, -8.1459596753e-02  # (null)
+    .float 2.6666668057e-01 # Frame 4 (0.2667)
+    .float 7.9964584112e-01, -5.2789461613e-01, 2.6459556818e-01, -1.0900919139e-01  # (null)
+    .float 3.3333334327e-01 # Frame 5 (0.3333)
+    .float 7.4549263716e-01, -6.0110658407e-01, 2.2963607311e-01, -1.7372035980e-01  # (null)
+    .float 4.0000000596e-01 # Frame 6 (0.4000)
+    .float -4.9797460437e-01, 7.2684782743e-01, -2.0957447588e-01, 4.2401894927e-01  # (null)
+    .float 4.6666666865e-01 # Frame 7 (0.4667)
+    .float -1.8016386032e-01, 6.9425845146e-01, -1.8161281943e-01, 6.7272782326e-01  # (null)
+    .float 5.3333336115e-01 # Frame 8 (0.5333)
+    .float -1.5600131825e-02, 4.9215492606e-01, -1.3982176781e-01, 8.5906326771e-01  # (null)
+    .float 6.0000002384e-01 # Frame 9 (0.6000)
+    .float 1.5510697849e-02, 2.9280513525e-01, -1.4133919775e-01, 9.4554096460e-01  # (null)
+    .float 6.6666668653e-01 # Frame 10 (0.6667)
+    .float -3.9954888634e-03, 1.0848707706e-01, -1.5898466110e-01, 9.8129427433e-01  # (null)
+    .float 8.0000001192e-01 # Frame 11 (0.8000)
+    .float 1.3896525837e-02, 3.8343608379e-02, -5.2886575460e-02, 9.9776738882e-01  # (null)
+    .float 8.6666667461e-01 # Frame 12 (0.8667)
+    .float 1.6809808090e-02, 1.8155993894e-02, -2.0146006718e-02, 9.9949085712e-01  # (null)
+    .float 9.8333334923e-01 # Frame 13 (0.9833)
+    .float 1.8995167920e-03, 2.4795220234e-03, -2.8207751457e-03, 9.9999111891e-01  # (null)
+    .option alignon
+# Catch
+.balign 4
+channel2_pos:
+    .option alignoff
+    .short 1 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float -0.0000000000e+00, 4.7017276287e-02, 0.0000000000e+00  # (null)
+    .option alignon
+.balign 4
+channel2_rot:
+    .option alignoff
+    .short 1 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .option alignon
+# Barrel
+.balign 4
+channel3_pos:
+    .option alignoff
+    .short 1 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float -0.0000000000e+00, -1.7413799651e-03, 1.3931044936e-01  # (null)
+    .option alignon
+.balign 4
+channel3_rot:
+    .option alignoff
+    .short 1 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .option alignon
+# Barrel2
+.balign 4
+channel4_pos:
+    .option alignoff
+    .short 1 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 4.2055986822e-02, 7.6668906212e-01  # (null)
+    .option alignon
+.balign 4
+channel4_rot:
+    .option alignoff
+    .short 1 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .option alignon
+# Eject_Mech
+.balign 4
+channel5_pos:
+    .option alignoff
+    .short 1 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 3.8421358913e-02, -6.8840816617e-02  # (null)
+    .option alignon
+.balign 4
+channel5_rot:
+    .option alignoff
+    .short 1 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .option alignon
+# Shell_R
+.balign 4
+channel6_pos:
+    .option alignoff
+    .short 1 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float -2.5544889271e-02, 4.1840456426e-02, 4.0876522660e-02  # (null)
+    .option alignon
+.balign 4
+channel6_rot:
+    .option alignoff
+    .short 1 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .option alignon
+# Shell_L
+.balign 4
+channel7_pos:
+    .option alignoff
+    .short 1 # num
+    .short 208 # Values per entry: 3, Type: 0, Stride: 16
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 2.5544889271e-02, 4.1840456426e-02, 4.0876522660e-02  # (null)
+    .option alignon
+.balign 4
+channel7_rot:
+    .option alignoff
+    .short 1 # num
+    .short 276 # Values per entry: 4, Type: 0, Stride: 20
+    .float 0.0000000000e+00 # Frame 0 (0.0000)
+    .float 0.0000000000e+00, 0.0000000000e+00, 0.0000000000e+00, 1.0000000000e+00  # (null)
+    .option alignon
+
+# joint channels done
+
+.balign 8
+# Relocation Table
+relocationtable:
+    .int 1 # num relocations
+    .int (relocation_0 - filestart)

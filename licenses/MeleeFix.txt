@@ -1,0 +1,1 @@
+MeleeFix: DevilDwarf. Las seis animaciones de la escopeta doble provienen del arreglo proporcionado por el usuario. Se integran automáticamente después de verificar la demo compatible. Esta atribución no modifica los términos originales del arreglo ni de los recursos del juego.

@@ -1,0 +1,644 @@
+{
+  "PLAY": [
+    "JUGAR",
+    "JOGAR",
+    "JOUER",
+    "GIOCA"
+  ],
+  "SETTINGS": [
+    "AJUSTES",
+    "DEFINIÇÕES",
+    "PARAMÈTRES",
+    "IMPOSTAZIONI"
+  ],
+  "SAVES": [
+    "PARTIDAS",
+    "PARTIDAS",
+    "SAUVEGARDES",
+    "SALVATAGGI"
+  ],
+  "LANGUAGE": [
+    "IDIOMA",
+    "IDIOMA",
+    "LANGUE",
+    "LINGUA"
+  ],
+  "TIME TO SPLIT": [
+    "TIME TO SPLIT",
+    "TIME TO SPLIT",
+    "TIME TO SPLIT",
+    "TIME TO SPLIT"
+  ],
+  "Bring your copy of the demo. Press F1 in game for controls.": [
+    "Importa tu copia de la demo. Pulsa F1 en el juego para ajustar los controles.",
+    "Importe a sua cópia da demo. Prima F1 no jogo para ajustar os controlos.",
+    "Importez votre copie de la démo. Appuyez sur F1 en jeu pour régler les commandes.",
+    "Importa la tua copia della demo. Premi F1 nel gioco per configurare i comandi."
+  ],
+  "YOUR DEMO, RECOMPILED": [
+    "TU DEMO, RECOMPILADA",
+    "A SUA DEMO, RECOMPILADA",
+    "VOTRE DÉMO, RECOMPILÉE",
+    "LA TUA DEMO, RICOMPILATA"
+  ],
+  "Experimental PC build · mouse & keyboard · controller": [
+    "Versión experimental para PC · teclado y ratón · mando",
+    "Versão experimental para PC · teclado e rato · comando",
+    "Version PC expérimentale · clavier et souris · manette",
+    "Versione PC sperimentale · mouse e tastiera · controller"
+  ],
+  "Your demo is linked. Original files stay in your game folder.": [
+    "Demo vinculada. Los archivos originales permanecen en tu carpeta del juego.",
+    "Demo associada. Os ficheiros originais permanecem na pasta do jogo.",
+    "Démo liée. Les fichiers originaux restent dans votre dossier de jeu.",
+    "Demo collegata. I file originali rimangono nella cartella del gioco."
+  ],
+  "Import your extracted TimeSplitters 4 demo to play.": [
+    "Importa tu demo extraída de TimeSplitters 4 para jugar.",
+    "Importe a sua demo extraída de TimeSplitters 4 para jogar.",
+    "Importez votre démo extraite de TimeSplitters 4 pour jouer.",
+    "Importa la tua demo estratta di TimeSplitters 4 per giocare."
+  ],
+  "IMPORT / REPAIR": [
+    "IMPORTAR / REPARAR",
+    "IMPORTAR / REPARAR",
+    "IMPORTER / RÉPARER",
+    "IMPORTA / RIPARA"
+  ],
+  "VERIFY FILES": [
+    "VERIFICAR ARCHIVOS",
+    "VERIFICAR FICHEIROS",
+    "VÉRIFIER LES FICHIERS",
+    "VERIFICA FILE"
+  ],
+  "OPEN GAME FOLDER": [
+    "ABRIR CARPETA DEL JUEGO",
+    "ABRIR PASTA DO JOGO",
+    "OUVRIR LE DOSSIER DU JEU",
+    "APRI CARTELLA DEL GIOCO"
+  ],
+  "UPDATES": [
+    "ACTUALIZACIONES",
+    "ATUALIZAÇÕES",
+    "MISES À JOUR",
+    "AGGIORNAMENTI"
+  ],
+  "No test build installed.": [
+    "No hay ninguna versión instalada.",
+    "Nenhuma versão instalada.",
+    "Aucune version installée.",
+    "Nessuna versione installata."
+  ],
+  "Installed  ": [
+    "Instalada  ",
+    "Instalada  ",
+    "Installée  ",
+    "Installata  "
+  ],
+  "Available  ": [
+    "Disponible  ",
+    "Disponível  ",
+    "Disponible  ",
+    "Disponibile  "
+  ],
+  "Checking the test channel…": [
+    "Comprobando el canal de pruebas…",
+    "A verificar o canal de testes…",
+    "Vérification du canal de test…",
+    "Verifica del canale di prova…"
+  ],
+  "CHECK FOR UPDATES": [
+    "BUSCAR ACTUALIZACIONES",
+    "PROCURAR ATUALIZAÇÕES",
+    "RECHERCHER LES MISES À JOUR",
+    "CERCA AGGIORNAMENTI"
+  ],
+  "INSTALL UPDATE": [
+    "INSTALAR ACTUALIZACIÓN",
+    "INSTALAR ATUALIZAÇÃO",
+    "INSTALLER LA MISE À JOUR",
+    "INSTALLA AGGIORNAMENTO"
+  ],
+  "What's new in this version  ›": [
+    "Novedades de esta versión  ›",
+    "Novidades desta versão  ›",
+    "Nouveautés de cette version  ›",
+    "Novità di questa versione  ›"
+  ],
+  "What's new": [
+    "Novedades",
+    "Novidades",
+    "Nouveautés",
+    "Novità"
+  ],
+  "Import or install a build first.": [
+    "Primero importa la demo o instala una versión.",
+    "Importe a demo ou instale uma versão primeiro.",
+    "Importez la démo ou installez une version d'abord.",
+    "Prima importa la demo o installa una versione."
+  ],
+  "DEMO FILES": [
+    "ARCHIVOS DE LA DEMO",
+    "FICHEIROS DA DEMO",
+    "FICHIERS DE LA DÉMO",
+    "FILE DELLA DEMO"
+  ],
+  "No demo imported.": [
+    "No hay ninguna demo importada.",
+    "Nenhuma demo importada.",
+    "Aucune démo importée.",
+    "Nessuna demo importata."
+  ],
+  "CHOOSE DEMO FOLDER": [
+    "ELEGIR CARPETA DE LA DEMO",
+    "ESCOLHER PASTA DA DEMO",
+    "CHOISIR LE DOSSIER DE LA DÉMO",
+    "SCEGLI CARTELLA DELLA DEMO"
+  ],
+  "PS3 AUDIO FIRMWARE": [
+    "FIRMWARE DE AUDIO DE PS3",
+    "FIRMWARE DE ÁUDIO DA PS3",
+    "FIRMWARE AUDIO PS3",
+    "FIRMWARE AUDIO PS3"
+  ],
+  "Select your local firmware files.": [
+    "Selecciona tus archivos locales del firmware.",
+    "Selecione os seus ficheiros locais de firmware.",
+    "Sélectionnez vos fichiers locaux du firmware.",
+    "Seleziona i tuoi file locali del firmware."
+  ],
+  "CHOOSE FIRMWARE FOLDER": [
+    "ELEGIR CARPETA DEL FIRMWARE",
+    "ESCOLHER PASTA DO FIRMWARE",
+    "CHOISIR LE DOSSIER DU FIRMWARE",
+    "SCEGLI CARTELLA DEL FIRMWARE"
+  ],
+  "UPDATE CHANNEL": [
+    "CANAL DE ACTUALIZACIONES",
+    "CANAL DE ATUALIZAÇÕES",
+    "CANAL DE MISE À JOUR",
+    "CANALE AGGIORNAMENTI"
+  ],
+  "HTTPS URL of a published channel.json, or a local channel.json file.": [
+    "URL HTTPS de un channel.json publicado o ruta a un archivo channel.json local.",
+    "URL HTTPS de um channel.json publicado ou caminho de um ficheiro channel.json local.",
+    "URL HTTPS d'un channel.json publié ou chemin d'un fichier channel.json local.",
+    "URL HTTPS di un channel.json pubblicato o percorso di un file channel.json locale."
+  ],
+  "Check for updates when the launcher opens": [
+    "Buscar actualizaciones al abrir el launcher",
+    "Procurar atualizações ao abrir o launcher",
+    "Rechercher les mises à jour au démarrage",
+    "Cerca aggiornamenti all'avvio del launcher"
+  ],
+  "SAVE SETTINGS": [
+    "GUARDAR AJUSTES",
+    "GUARDAR DEFINIÇÕES",
+    "ENREGISTRER LES PARAMÈTRES",
+    "SALVA IMPOSTAZIONI"
+  ],
+  "The demo's local game-data folder and your PC controls stay separate from installed builds.": [
+    "Las partidas y los controles se conservan separados de las compilaciones instaladas.",
+    "As partidas e os controlos são guardados separadamente das versões instaladas.",
+    "Les sauvegardes et les commandes sont conservées séparément des versions installées.",
+    "I salvataggi e i comandi sono conservati separatamente dalle versioni installate."
+  ],
+  "OPEN LOCAL GAME DATA": [
+    "ABRIR DATOS DE PARTIDA",
+    "ABRIR DADOS DAS PARTIDAS",
+    "OUVRIR LES DONNÉES DE JEU",
+    "APRI DATI DI GIOCO"
+  ],
+  "OPEN CONTROLS AND LOGS": [
+    "ABRIR CONTROLES Y REGISTROS",
+    "ABRIR CONTROLOS E REGISTOS",
+    "OUVRIR COMMANDES ET JOURNAUX",
+    "APRI COMANDI E REGISTRI"
+  ],
+  "TS4 DEMO RECOMP   /   LAUNCHER 1.0": [
+    "TS4 DEMO RECOMP   /   LAUNCHER 1.1",
+    "TS4 DEMO RECOMP   /   LAUNCHER 1.1",
+    "TS4 DEMO RECOMP   /   LAUNCHER 1.1",
+    "TS4 DEMO RECOMP   /   LAUNCHER 1.1"
+  ],
+  "+  Desktop shortcut": [
+    "+  Acceso en el escritorio",
+    "+  Atalho no ambiente de trabalho",
+    "+  Raccourci sur le bureau",
+    "+  Collegamento sul desktop"
+  ],
+  "RUNNING": [
+    "EN EJECUCIÓN",
+    "EM EXECUÇÃO",
+    "EN COURS",
+    "IN ESECUZIONE"
+  ],
+  "Choose your extracted PS3 firmware folder": [
+    "Elige la carpeta de tu firmware de PS3 extraído",
+    "Escolha a pasta do seu firmware PS3 extraído",
+    "Choisissez le dossier de votre firmware PS3 extrait",
+    "Scegli la cartella del tuo firmware PS3 estratto"
+  ],
+  "Audio firmware verified.": [
+    "Firmware de audio verificado.",
+    "Firmware de áudio verificado.",
+    "Firmware audio vérifié.",
+    "Firmware audio verificato."
+  ],
+  "Build, demo, firmware and melee animations verified.": [
+    "Compilación, demo, firmware y arreglo de melee verificados.",
+    "Versão, demo, firmware e correção de melee verificados.",
+    "Version, démo, firmware et correctif de mêlée vérifiés.",
+    "Versione, demo, firmware e correzione corpo a corpo verificati."
+  ],
+  "Online update channels must use HTTPS.": [
+    "Los canales de actualización por internet deben usar HTTPS.",
+    "Os canais de atualização pela Internet devem usar HTTPS.",
+    "Les canaux de mise à jour en ligne doivent utiliser HTTPS.",
+    "I canali di aggiornamento online devono usare HTTPS."
+  ],
+  "Saved. Use Check for Updates on the Play page.": [
+    "Guardado. Pulsa Buscar actualizaciones en la pestaña Jugar.",
+    "Guardado. Prima Procurar atualizações no separador Jogar.",
+    "Enregistré. Recherchez les mises à jour dans l'onglet Jouer.",
+    "Salvato. Cerca gli aggiornamenti nella scheda Gioca."
+  ],
+  "Select your extracted TimeSplitters 4 demo folder with EBOOT.ELF and USRDIR": [
+    "Selecciona tu demo extraída de TimeSplitters 4 con EBOOT.ELF y USRDIR",
+    "Selecione a sua demo extraída de TimeSplitters 4 com EBOOT.ELF e USRDIR",
+    "Sélectionnez votre démo extraite de TimeSplitters 4 avec EBOOT.ELF et USRDIR",
+    "Seleziona la tua demo estratta di TimeSplitters 4 con EBOOT.ELF e USRDIR"
+  ],
+  "Your demo is verified and linked.": [
+    "Tu demo está verificada y vinculada.",
+    "A sua demo foi verificada e associada.",
+    "Votre démo est vérifiée et liée.",
+    "La tua demo è verificata e collegata."
+  ],
+  "Choose your extracted PS3 audio firmware folder to complete setup.": [
+    "Elige tu carpeta de firmware de audio de PS3 para completar la configuración.",
+    "Escolha a sua pasta de firmware de áudio PS3 para concluir a configuração.",
+    "Choisissez votre dossier de firmware audio PS3 pour terminer la configuration.",
+    "Scegli la tua cartella del firmware audio PS3 per completare la configurazione."
+  ],
+  "Choose an update channel in Settings.": [
+    "Elige un canal de actualizaciones en Ajustes.",
+    "Escolha um canal de atualizações nas Definições.",
+    "Choisissez un canal de mise à jour dans les Paramètres.",
+    "Scegli un canale aggiornamenti nelle Impostazioni."
+  ],
+  "Up to date.": [
+    "Todo actualizado.",
+    "Tudo atualizado.",
+    "À jour.",
+    "Aggiornato."
+  ],
+  "Installed build verified.": [
+    "Versión instalada verificada.",
+    "Versão instalada verificada.",
+    "Version installée vérifiée.",
+    "Versione installata verificata."
+  ],
+  "The game is starting…": [
+    "Iniciando el juego…",
+    "A iniciar o jogo…",
+    "Démarrage du jeu…",
+    "Avvio del gioco…"
+  ],
+  "Desktop shortcut created.": [
+    "Acceso directo creado en el escritorio.",
+    "Atalho criado no ambiente de trabalho.",
+    "Raccourci créé sur le bureau.",
+    "Collegamento creato sul desktop."
+  ],
+  "Verifying ": [
+    "Verificando ",
+    "A verificar ",
+    "Vérification de ",
+    "Verifica di "
+  ],
+  "Installing ": [
+    "Instalando ",
+    "A instalar ",
+    "Installation de ",
+    "Installazione di "
+  ],
+  "Locating your extracted demo…": [
+    "Buscando tu demo extraída…",
+    "A localizar a sua demo extraída…",
+    "Recherche de votre démo extraite…",
+    "Ricerca della tua demo estratta…"
+  ],
+  "Missing or incompatible file": [
+    "Archivo ausente o incompatible",
+    "Ficheiro em falta ou incompatível",
+    "Fichier manquant ou incompatible",
+    "File mancante o incompatibile"
+  ],
+  "This file does not match the supported demo": [
+    "Este archivo no corresponde a la demo compatible",
+    "Este ficheiro não corresponde à demo compatível",
+    "Ce fichier ne correspond pas à la démo prise en charge",
+    "Questo file non corrisponde alla demo supportata"
+  ],
+  "Import your own extracted TimeSplitters 4 demo first.": [
+    "Primero importa tu propia demo extraída de TimeSplitters 4.",
+    "Importe primeiro a sua própria demo extraída de TimeSplitters 4.",
+    "Importez d'abord votre propre démo extraite de TimeSplitters 4.",
+    "Prima importa la tua demo estratta di TimeSplitters 4."
+  ],
+  "Import your own demo using TS4-Launcher.exe before starting the game directly.": [
+    "Importa tu propia demo con TS4-Launcher.exe antes de iniciar el juego directamente.",
+    "Importe a sua própria demo com TS4-Launcher.exe antes de iniciar o jogo diretamente.",
+    "Importez votre propre démo avec TS4-Launcher.exe avant de lancer le jeu directement.",
+    "Importa la tua demo con TS4-Launcher.exe prima di avviare direttamente il gioco."
+  ],
+  "Select the extracted demo folder containing EBOOT.ELF. An encrypted EBOOT.BIN must be decrypted from your own copy first.": [
+    "Selecciona la demo extraída que contiene EBOOT.ELF. Si tienes EBOOT.BIN cifrado, debes descifrarlo primero desde tu propia copia.",
+    "Selecione a demo extraída que contém EBOOT.ELF. Se tiver EBOOT.BIN encriptado, deve desencriptá-lo primeiro a partir da sua cópia.",
+    "Sélectionnez la démo extraite contenant EBOOT.ELF. Un EBOOT.BIN chiffré doit d'abord être déchiffré à partir de votre propre copie.",
+    "Seleziona la demo estratta contenente EBOOT.ELF. Un EBOOT.BIN cifrato deve prima essere decifrato dalla tua copia."
+  ],
+  "The extracted demo must include USRDIR/pak/cell/fsys.pak and its split archives.": [
+    "La demo extraída debe incluir USRDIR/pak/cell/fsys.pak y sus archivos divididos.",
+    "A demo extraída deve incluir USRDIR/pak/cell/fsys.pak e os seus arquivos divididos.",
+    "La démo extraite doit inclure USRDIR/pak/cell/fsys.pak et ses archives fractionnées.",
+    "La demo estratta deve includere USRDIR/pak/cell/fsys.pak e i suoi archivi suddivisi."
+  ],
+  "Select your extracted PS3 firmware folder containing sys/external/flashATRAC.pic.": [
+    "Selecciona tu firmware de PS3 extraído que contiene sys/external/flashATRAC.pic.",
+    "Selecione o seu firmware PS3 extraído que contém sys/external/flashATRAC.pic.",
+    "Sélectionnez votre firmware PS3 extrait contenant sys/external/flashATRAC.pic.",
+    "Seleziona il tuo firmware PS3 estratto contenente sys/external/flashATRAC.pic."
+  ],
+  "Choose your local PS3 audio firmware in Settings.": [
+    "Selecciona tu firmware local de audio de PS3 en Ajustes.",
+    "Selecione o seu firmware local de áudio PS3 nas Definições.",
+    "Sélectionnez votre firmware audio PS3 local dans les Paramètres.",
+    "Seleziona il tuo firmware audio PS3 locale nelle Impostazioni."
+  ],
+  "The integrated melee repair is missing. Reinstall the launcher.": [
+    "Falta el arreglo de melee integrado. Reinstala el launcher.",
+    "Falta a correção de melee integrada. Reinstale o launcher.",
+    "Le correctif de mêlée intégré est manquant. Réinstallez le launcher.",
+    "Manca la correzione corpo a corpo integrata. Reinstalla il launcher."
+  ],
+  "Unsupported demo manifest.": [
+    "Manifiesto de demo no compatible.",
+    "Manifesto de demo incompatível.",
+    "Manifeste de démo non pris en charge.",
+    "Manifesto della demo non supportato."
+  ],
+  "Invalid update manifest.": [
+    "Manifiesto de actualización no válido.",
+    "Manifesto de atualização inválido.",
+    "Manifeste de mise à jour invalide.",
+    "Manifesto di aggiornamento non valido."
+  ],
+  "Unexpected update files.": [
+    "La actualización contiene archivos inesperados.",
+    "A atualização contém ficheiros inesperados.",
+    "La mise à jour contient des fichiers inattendus.",
+    "L'aggiornamento contiene file imprevisti."
+  ],
+  "Invalid update file metadata.": [
+    "Metadatos de actualización no válidos.",
+    "Metadados de atualização inválidos.",
+    "Métadonnées de mise à jour invalides.",
+    "Metadati di aggiornamento non validi."
+  ],
+  "Online update URLs must use HTTPS.": [
+    "Las direcciones de actualización deben usar HTTPS.",
+    "Os endereços de atualização devem usar HTTPS.",
+    "Les adresses de mise à jour doivent utiliser HTTPS.",
+    "Gli indirizzi di aggiornamento devono usare HTTPS."
+  ],
+  "Empty update redirect.": [
+    "Redirección de actualización vacía.",
+    "Redirecionamento de atualização vazio.",
+    "Redirection de mise à jour vide.",
+    "Reindirizzamento di aggiornamento vuoto."
+  ],
+  "Too many update redirects.": [
+    "Demasiadas redirecciones de actualización.",
+    "Demasiados redirecionamentos de atualização.",
+    "Trop de redirections de mise à jour.",
+    "Troppi reindirizzamenti di aggiornamento."
+  ],
+  "No update channel is configured yet. Choose a channel.json in Settings.": [
+    "No hay ningún canal configurado. Selecciona un channel.json en Ajustes.",
+    "Nenhum canal configurado. Selecione um channel.json nas Definições.",
+    "Aucun canal configuré. Sélectionnez un channel.json dans les Paramètres.",
+    "Nessun canale configurato. Seleziona un channel.json nelle Impostazioni."
+  ],
+  "Update exceeded its declared size.": [
+    "La actualización supera el tamaño declarado.",
+    "A atualização excede o tamanho declarado.",
+    "La mise à jour dépasse la taille annoncée.",
+    "L'aggiornamento supera la dimensione dichiarata."
+  ],
+  "Invalid path.": [
+    "Ruta no válida.",
+    "Caminho inválido.",
+    "Chemin invalide.",
+    "Percorso non valido."
+  ],
+  "Game closed. Your logs are available in Settings.": [
+    "Juego cerrado. Tienes los registros en Ajustes.",
+    "Jogo fechado. Os registos estão nas Definições.",
+    "Jeu fermé. Les journaux sont dans les Paramètres.",
+    "Gioco chiuso. I registri sono nelle Impostazioni."
+  ],
+  "The protected game process ended. Open Controls and Logs in Settings for details.": [
+    "El proceso protegido del juego ha terminado. Abre Controles y registros en Ajustes para ver los detalles.",
+    "O processo protegido do jogo terminou. Abra Controlos e registos nas Definições para ver os detalhes.",
+    "Le processus protégé du jeu est terminé. Ouvrez Commandes et journaux dans les Paramètres pour les détails.",
+    "Il processo protetto del gioco è terminato. Apri Comandi e registri nelle Impostazioni per i dettagli."
+  ],
+  "Use Import / Repair to finish setting up audio.": [
+    "Pulsa Importar / Reparar para completar la configuración del audio.",
+    "Prima Importar / Reparar para concluir a configuração do áudio.",
+    "Utilisez Importer / Réparer pour terminer la configuration audio.",
+    "Usa Importa / Ripara per completare la configurazione audio."
+  ],
+  "Missing original demo requirements. Reinstall the launcher.": [
+    "Faltan los requisitos de la demo original. Reinstala el launcher.",
+    "Faltam os requisitos da demo original. Reinstale o launcher.",
+    "Les exigences de la démo originale sont manquantes. Réinstallez le launcher.",
+    "Mancano i requisiti della demo originale. Reinstalla il launcher."
+  ],
+  "Select your original TEST01236 demo folder containing USRDIR/EBOOT.BIN and the game archives.": [
+    "Selecciona tu carpeta original TEST01236 con USRDIR/EBOOT.BIN y los archivos del juego.",
+    "Selecione a sua pasta original TEST01236 com USRDIR/EBOOT.BIN e os arquivos do jogo.",
+    "Sélectionnez votre dossier original TEST01236 avec USRDIR/EBOOT.BIN et les archives du jeu.",
+    "Seleziona la tua cartella originale TEST01236 con USRDIR/EBOOT.BIN e gli archivi del gioco."
+  ],
+  "Preparing EBOOT.BIN from your original demo…": [
+    "Preparando EBOOT.BIN de tu demo original…",
+    "A preparar EBOOT.BIN da sua demo original…",
+    "Préparation de EBOOT.BIN depuis votre démo originale…",
+    "Preparazione di EBOOT.BIN dalla tua demo originale…"
+  ],
+  "Choose your original TimeSplitters 4 demo folder (TEST01236).": [
+    "Elige tu carpeta original de la demo de TimeSplitters 4 (TEST01236).",
+    "Escolha a sua pasta original da demo de TimeSplitters 4 (TEST01236).",
+    "Choisissez votre dossier original de la démo de TimeSplitters 4 (TEST01236).",
+    "Scegli la tua cartella originale della demo di TimeSplitters 4 (TEST01236)."
+  ],
+  "The prepared executable does not match the supported demo.": [
+    "El ejecutable preparado no coincide con la demo compatible.",
+    "O executável preparado não corresponde à demo compatível.",
+    "Le fichier préparé ne correspond pas à la démo prise en charge.",
+    "Lo eseguibile preparato non corrisponde alla demo supportata."
+  ],
+  "The demo executable is truncated.": [
+    "El ejecutable de la demo está incompleto.",
+    "O executável da demo está incompleto.",
+    "Le fichier exécutable de la démo est incomplet.",
+    "Lo eseguibile della demo è incompleto."
+  ],
+  "This EBOOT.BIN is not the supported TimeSplitters 4 demo.": [
+    "Este EBOOT.BIN no corresponde a la demo compatible de TimeSplitters 4.",
+    "Este EBOOT.BIN não corresponde à demo compatível de TimeSplitters 4.",
+    "Ce EBOOT.BIN ne correspond pas à la démo de TimeSplitters 4 prise en charge.",
+    "Questo EBOOT.BIN non corrisponde alla demo supportata di TimeSplitters 4."
+  ],
+  "Unsupported or damaged demo SELF header.": [
+    "La cabecera SELF de la demo está dañada o no es compatible.",
+    "O cabeçalho SELF da demo está danificado ou é incompatível.",
+    "Le contenu SELF de la démo est endommagé ou incompatible.",
+    "La intestazione SELF della demo è danneggiata o non supportata."
+  ],
+  "PS3 firmware required": [
+    "Se necesita el firmware de PS3",
+    "É necessário o firmware da PS3",
+    "Firmware PS3 nécessaire",
+    "È necessario il firmware PS3"
+  ],
+  "Download PS3UPDAT.PUP from the official PlayStation page, then select it here. Only the audio module is extracted; no firmware is installed in Windows.": [
+    "Descarga PS3UPDAT.PUP desde la página oficial de PlayStation y selecciónalo aquí. Se extraerá únicamente el módulo de audio; el firmware no se instala en Windows.",
+    "Transfira PS3UPDAT.PUP da página oficial da PlayStation e selecione-o aqui. Apenas o módulo de áudio é extraído; o firmware não é instalado no Windows.",
+    "Téléchargez PS3UPDAT.PUP sur le site officiel PlayStation, puis sélectionnez-le ici. Seul le module audio sera extrait; le firmware ne sera pas installé dans Windows.",
+    "Scarica PS3UPDAT.PUP dal sito ufficiale PlayStation e selezionalo qui. Viene estratto solo il modulo audio; il firmware non viene installato in Windows."
+  ],
+  "Open the official PlayStation download page": [
+    "Abrir la página oficial de descarga de PlayStation",
+    "Abrir a página oficial de transferência da PlayStation",
+    "Ouvrir la page officielle de téléchargement PlayStation",
+    "Apri la pagina ufficiale di download PlayStation"
+  ],
+  "Select PS3UPDAT.PUP": [
+    "Seleccionar PS3UPDAT.PUP",
+    "Selecionar PS3UPDAT.PUP",
+    "Sélectionner PS3UPDAT.PUP",
+    "Seleziona PS3UPDAT.PUP"
+  ],
+  "Cancel": [
+    "Cancelar",
+    "Cancelar",
+    "Annuler",
+    "Annulla"
+  ],
+  "Verifying the official PS3 firmware package…": [
+    "Verificando el paquete de firmware oficial de PS3…",
+    "A verificar o pacote de firmware oficial PS3…",
+    "Vérification du firmware officiel PS3…",
+    "Verifica del pacchetto firmware ufficiale PS3…"
+  ],
+  "Extracting the PS3 audio module…": [
+    "Extrayendo el módulo de audio de PS3…",
+    "A extrair o módulo de áudio PS3…",
+    "Extraction du module audio PS3…",
+    "Estrazione del modulo audio PS3…"
+  ],
+  "The PS3 firmware package is damaged or unsupported.": [
+    "El paquete de firmware de PS3 está dañado o no es compatible.",
+    "O pacote de firmware PS3 está danificado ou é incompatível.",
+    "Le firmware PS3 est endommagé ou incompatible.",
+    "Il pacchetto firmware PS3 è danneggiato o non supportato."
+  ],
+  "This firmware does not contain the supported audio module.": [
+    "Este firmware no contiene el módulo de audio compatible.",
+    "Este firmware não contém o módulo de áudio compatível.",
+    "Ce firmware ne contient pas le module audio pris en charge.",
+    "Questo firmware non contiene il modulo audio supportato."
+  ],
+  "The PS3 audio module was not found in this firmware.": [
+    "No se ha encontrado el módulo de audio de PS3 en este firmware.",
+    "O módulo de áudio PS3 não foi encontrado neste firmware.",
+    "Le module audio PS3 est absent de ce firmware.",
+    "Il modulo audio PS3 non è stato trovato in questo firmware."
+  ],
+  "DISCORD": [
+    "DISCORD",
+    "DISCORD",
+    "DISCORD",
+    "DISCORD"
+  ],
+  "Discord Rich Presence": [
+    "Discord Rich Presence",
+    "Discord Rich Presence",
+    "Discord Rich Presence",
+    "Discord Rich Presence"
+  ],
+  "Discord Rich Presence is disabled.": [
+    "Discord Rich Presence está desactivado.",
+    "Discord Rich Presence está desativado.",
+    "Discord Rich Presence est désactivé.",
+    "Discord Rich Presence è disattivato."
+  ],
+  "Discord application setup is pending.": [
+    "Pendiente de configurar la aplicación de Discord del proyecto.",
+    "Falta configurar a aplicação Discord do projeto.",
+    "La configuration de l’application Discord du projet est en attente.",
+    "La configurazione dell’applicazione Discord del progetto è in attesa."
+  ],
+  "Waiting for the Discord desktop app…": [
+    "Esperando a Discord de escritorio…",
+    "A aguardar o Discord para computador…",
+    "En attente de Discord pour ordinateur…",
+    "In attesa di Discord per desktop…"
+  ],
+  "Discord Rich Presence is unavailable. The game can continue.": [
+    "Discord Rich Presence no está disponible. Puedes seguir jugando.",
+    "Discord Rich Presence não está disponível. Pode continuar a jogar.",
+    "Discord Rich Presence est indisponible. Le jeu peut continuer.",
+    "Discord Rich Presence non è disponibile. Puoi continuare a giocare."
+  ],
+  "Discord activity is active.": [
+    "La actividad de Discord está activa.",
+    "A atividade Discord está ativa.",
+    "Activité Discord active.",
+    "L’attività Discord è attiva."
+  ],
+  "Discord activity will appear while the game is running.": [
+    "La actividad aparecerá en Discord mientras el juego esté en ejecución.",
+    "A atividade aparecerá no Discord enquanto o jogo estiver em execução.",
+    "L’activité apparaîtra sur Discord pendant le jeu.",
+    "L’attività apparirà su Discord mentre il gioco è in esecuzione."
+  ],
+  "Settings saved.": [
+    "Ajustes guardados.",
+    "Definições guardadas.",
+    "Paramètres enregistrés.",
+    "Impostazioni salvate."
+  ],
+  "An operation is in progress. Settings can be saved when it finishes.": [
+    "Hay una operación en curso. Podrás guardar los ajustes cuando termine.",
+    "Existe uma operação em curso. Poderá guardar as definições quando terminar.",
+    "Une opération est en cours. Vous pourrez enregistrer les paramètres une fois celle-ci terminée.",
+    "È in corso una operazione. Potrai salvare le impostazioni al termine."
+  ],
+  "Enter a valid HTTPS update URL or a local channel.json path.": [
+    "Introduce una URL HTTPS válida o la ruta de un channel.json local.",
+    "Introduza um URL HTTPS válido ou o caminho de um channel.json local.",
+    "Saisissez une URL HTTPS valide ou le chemin local du fichier channel.json.",
+    "Inserisci un URL HTTPS valido o il percorso di un file channel.json locale."
+  ],
+  "Show TimeSplitters 4 tech demo on Discord while you play.": [
+    "Muestra TimeSplitters 4 tech demo en Discord mientras juegas.",
+    "Mostra TimeSplitters 4 tech demo no Discord enquanto joga.",
+    "Affiche TimeSplitters 4 tech demo sur Discord pendant le jeu.",
+    "Mostra TimeSplitters 4 tech demo su Discord mentre giochi."
+  ]
+}

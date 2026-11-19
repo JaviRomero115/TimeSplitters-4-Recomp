@@ -1,0 +1,8 @@
+PS3 PUP/SCE firmware format references:
+https://github.com/RPCS3/rpcs3/blob/master/rpcs3/Loader/PUP.cpp
+https://github.com/RPCS3/rpcs3/blob/master/rpcs3/Loader/PUP.h
+https://github.com/RPCS3/rpcs3/blob/master/rpcs3/Crypto/unself.cpp
+https://github.com/RPCS3/rpcs3/blob/master/rpcs3/Crypto/unself.h
+https://github.com/RPCS3/rpcs3/blob/master/rpcs3/Crypto/key_vault.h
+
+RPCS3 is distributed under GPL-2.0. FirmwarePup.cs is a new C# reader written for this launcher using the container layout as a protocol reference; no RPCS3 executable or firmware payload is shipped in the public package.
