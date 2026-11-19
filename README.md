@@ -141,3 +141,13 @@ Guardar ajustes conserva el canal de actualizaciones, la comprobación automáti
 La opción Controls se ha retirado del menú de pausa. F1 ofrece Keyboard / Mouse para las teclas y sensibilidad del ratón, Controller para reasignar botones del mando XInput y More Settings para Inverse look, Vibration, Joystick sensitivity (10–400 %) y Crosshair (Off / Fix). En Controller selecciona una acción y elige el botón físico del desplegable; None quita esa asignación. Selecciona Save para aplicar y conservar los cambios en controles.ini. Inverse look afecta al eje vertical del ratón y del stick derecho; la sensibilidad del joystick ajusta la respuesta del stick derecho. Off oculta la mira normal y Fix mantiene la mira nativa centrada. El movimiento sigue en el stick izquierdo. Las teclas y opciones de vídeo existentes se conservan.
 
 F1 también incluye Visuals, a la derecha de More Settings: Hands (On / Off) oculta los brazos de primera persona manteniendo las armas; Blood (On / Off) permite o impide nuevas salpicaduras, sangrado y manchas. Selecciona Save para aplicarlos y conservarlos. Blood On conserva las reglas originales de la demo; no añade sangre a personajes que no sangran. Las manchas anteriores conservan su duración normal.
+
+## Licencia
+
+El código propio del launcher se distribuye bajo la [licencia MIT](LICENSE),
+con el aviso `Copyright (c) 2026 JaviRomero115`.
+
+Esta licencia no cubre las imágenes, logos, iconos, animaciones de MeleeFix,
+archivos originales del juego, firmware ni binarios del runtime nativo del juego.
+Los avisos y condiciones de terceros se conservan. Consulta
+[LICENSING.md](LICENSING.md) y [licenses/](licenses/) para conocer el alcance.

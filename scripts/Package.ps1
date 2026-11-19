@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Path $dist -Force | Out-Null
 if ($Kind -eq 'launcher') {
     $publicBuild=Join-Path $repo 'local/public-launcher'
     & (Join-Path $repo 'build.ps1') -OutputDirectory $publicBuild -PublicBuild
-    $files='TimeSplitters4-Launcher.exe','TimeSplitters4-Launcher.exe.config','TimeSplitters4.exe','TimeSplitters4.exe.config','requirements.json','discord.json','README.md','DISCORD-SETUP.md','licenses'
+    $files='TimeSplitters4-Launcher.exe','TimeSplitters4-Launcher.exe.config','TimeSplitters4.exe','TimeSplitters4.exe.config','requirements.json','discord.json','README.md','DISCORD-SETUP.md','LICENSE','LICENSING.md','licenses'
     foreach($name in $files) {
         if (!(Test-Path -LiteralPath (Join-Path $repo $name))) { throw "Falta $name. Ejecuta build.ps1 primero." }
     }
@@ -29,7 +29,7 @@ if ($Kind -eq 'launcher') {
             (Get-FileHash -LiteralPath $source).Hash -ne $file.Sha256) { throw 'No se pudo verificar el archivo del runtime.' }
     }
     $archive=Join-Path $dist ('TS4Runtime-'+$release.Version+'.zip')
-    $archiveFiles=@($release.Files | ForEach-Object {Join-Path $local $_.Path}) + @(Join-Path $repo 'licenses')
+    $archiveFiles=@($release.Files | ForEach-Object {Join-Path $local $_.Path}) + @((Join-Path $repo 'licenses'), (Join-Path $repo 'LICENSE'), (Join-Path $repo 'LICENSING.md'))
     Compress-Archive -LiteralPath $archiveFiles -DestinationPath $archive -Force
     $public=[ordered]@{Schema=1;Version=$release.Version;Notes=$release.Notes;NotesLocalized=$release.NotesLocalized;Files=@(
         $release.Files | ForEach-Object {[ordered]@{Name=$_.Name;Path=$_.Name;Sha256=$_.Sha256;Size=$_.Size}}
