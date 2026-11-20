@@ -2,7 +2,6 @@ name: Publish TS4 test build
 on:
   push:
     branches: [ts4-release]
-    paths: [TS4Launcher-GitHub.zip]
 permissions:
   contents: write
 concurrency:
@@ -20,6 +19,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          exec > >(tee release-publish.log) 2>&1
           mkdir payload
           unzip -q TS4Launcher-GitHub.zip -d payload
           cp payload/runtime/release.json channel.json
@@ -34,27 +34,55 @@ jobs:
           sha=$(jq -er '.Launcher.Sha256' channel.json)
           echo "$sha  payload/TimeSplitters4-Launcher.exe" | sha256sum -c -
           jq -r '.Notes, "", "Extract TS4Launcher-GitHub.zip and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. This test build targets the Radeon RX 5500 XT."' channel.json > release-notes.md
-          existing=$(gh release list --json tagName,isDraft --limit 100 | jq -r --arg tag "$tag" '.[] | select(.tagName == $tag) | .isDraft')
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          echo "Listing releases for $GITHUB_REPOSITORY"
+          gh api --paginate "$releases?per_page=100" | jq -s 'add // []' > releases.json
+          jq --arg tag "$tag" 'map(select(.tag_name == $tag)) | first' releases.json > release.json
           assets=(TS4Launcher-GitHub.zip channel.json payload/TimeSplitters4-Launcher.exe payload/runtime/MyGameRecomp.exe payload/runtime/Start-TS4.ps1 payload/runtime/libc++.dll payload/runtime/libunwind.dll)
-          if [[ "$existing" != "false" ]]; then
-            if [[ -z "$existing" ]]; then
-              gh release create "$tag" --draft --target "$GITHUB_SHA" --title "TS4 Test $version" --notes-file release-notes.md
-            fi
-            gh release upload "$tag" "${assets[@]}" --clobber
-            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > uploaded.json
-            for file in "${assets[@]}"; do
-              hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
-              jq -e --arg name "$(basename "$file")" --arg hash "$hash" \
-                '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' uploaded.json >/dev/null
-            done
-            gh release edit "$tag" --draft=false --latest
+          if jq -e '. == null' release.json >/dev/null; then
+            echo "Creating draft $tag"
+            gh api --method POST "$releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+              -f name="TS4 Test $version" -F draft=true -F body=@release-notes.md > release.json
           fi
-          while IFS= read -r old; do
-            gh release delete "$old" --yes
-          done < <(gh release list --json tagName,isDraft --limit 100 | jq -r --arg tag "$tag" '.[] | select((.isDraft | not) and .tagName != $tag and (.tagName | startswith("test-"))) | .tagName')
-          gh release view "$tag" --json url,tagName,assets > release-receipt.json
-          gh release list --json tagName,isDraft --limit 100 | jq -e --arg tag "$tag" \
-            '[.[] | select((.isDraft | not) and (.tagName | startswith("test-"))) | .tagName] == [$tag]' >/dev/null
+          release_id=$(jq -er '.id' release.json)
+          if jq -e '.draft' release.json >/dev/null; then
+            upload_url=$(jq -er '.upload_url | split("{")[0]' release.json)
+            for file in "${assets[@]}"; do
+              name=$(basename "$file")
+              hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+              if jq -e --arg name "$name" --arg hash "$hash" \
+                '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' release.json >/dev/null; then
+                continue
+              fi
+              asset_id=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .id' release.json)
+              if [[ -n "$asset_id" ]]; then
+                gh api --method DELETE "$releases/assets/$asset_id"
+              fi
+              echo "Uploading $name"
+              curl --fail-with-body --silent --show-error --output upload-response.json \
+                -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
+                --data-binary "@$file" "$upload_url?name=$name"
+            done
+          fi
+          echo "Checking uploaded assets for $tag"
+          gh api "$releases/$release_id" > verified-release.json
+          for file in "${assets[@]}"; do
+            hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+            jq -e --arg name "$(basename "$file")" --arg hash "$hash" \
+              '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
+          done
+          if jq -e '.draft' verified-release.json >/dev/null; then
+            echo "Publishing $tag"
+            gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json
+          fi
+          gh api "$releases/latest" | jq -e --arg tag "$tag" '.tag_name == $tag' >/dev/null
+          jq -r --arg tag "$tag" '.[] | select(.tag_name != $tag and (.tag_name | startswith("test-"))) | .id' releases.json > old-releases.txt
+          while IFS= read -r old_id; do
+            gh api --method DELETE "$releases/$old_id"
+          done < old-releases.txt
+          gh api --paginate "$releases?per_page=100" | jq -se --arg tag "$tag" \
+            '[.[][] | select(.tag_name | startswith("test-")) | .tag_name] == [$tag]' >/dev/null
+          jq '{url: .html_url, tagName: .tag_name, assets: [.assets[] | {name, size, digest}]}' verified-release.json > release-receipt.json
       - name: Record publication result
         if: always()
         shell: bash
@@ -63,8 +91,12 @@ jobs:
         run: |
           set -euo pipefail
           [[ -f release-receipt.json ]] || echo '{}' > release-receipt.json
-          jq --arg sha "$GITHUB_SHA" --arg result "$PUBLISH_RESULT" --arg run "$GITHUB_RUN_ID" \
-            '. + {commit: $sha, result: $result, run: $run}' release-receipt.json > status.json
+          diagnostic=""
+          if [[ "$PUBLISH_RESULT" != "success" && -f release-publish.log ]]; then
+            diagnostic=$(tail -n 25 release-publish.log)
+          fi
+          jq --arg sha "$GITHUB_SHA" --arg result "$PUBLISH_RESULT" --arg run "$GITHUB_RUN_ID" --arg diagnostic "$diagnostic" \
+            '. + {commit: $sha, result: $result, run: $run, diagnostic: $diagnostic}' release-receipt.json > status.json
           blob=$(git hash-object -w status.json)
           tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
           receipt=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$tree" -m 'Record test release result')
