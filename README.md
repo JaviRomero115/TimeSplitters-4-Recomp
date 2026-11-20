@@ -1,153 +1,108 @@
-# TimeSplitters-4-Recomp
+# TimeSplitters 4 Recomp
 
-Launcher portátil para Windows de 64 bits, escrito en C# y WPF. La interfaz utiliza las imágenes suministradas para este proyecto y ofrece importación, verificación SHA-256, selección de compilaciones, actualizaciones y acceso a los controles y registros.
+**An unofficial Windows x64 launcher for the TimeSplitters 4 PS3 tech demo.**
 
-## Contenido del repositorio
+The launcher imports and verifies your own copy of the `TEST01236` demo, prepares compatible audio, installs game builds, and saves your settings. This repository contains the C#/WPF launcher, its interface resources, and packaging scripts. The native game runtime is built and distributed separately.
 
-Este repositorio contiene el código C#/WPF del launcher, sus recursos de interfaz y los scripts de importación, empaquetado y actualización. No pretende reconstruir la recompilación nativa del juego: el ejecutable del runtime se compila y distribuye por separado. Para compilar el launcher no necesitas el código ni los archivos de la demo; para jugar, cada usuario debe importar su copia y preparar el audio.
+## Project status
 
-## Iniciar
+The project is in private testing. A stable 30 FPS is the current performance target, and frame rates still vary by scene. The current test runtime checks for an **AMD Radeon RX 5500 XT**. Support for other GPUs still needs testing and changes to the startup check. Playable packages will appear on the [Releases page](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases) when a public build is ready.
 
-Compila con Windows PowerShell y .NET Framework 4.8, disponible en Windows 10 y 11.
+## Getting started
 
-En Windows, mantén corta la ruta donde extraes o clonas el proyecto. Los directorios internos de importación y pruebas pueden superar el límite de rutas de .NET Framework si la carpeta está muy anidada.
+To play a test build, you need a Windows x64 PC with .NET Framework 4.8, Direct3D 12 and the Windows Graphics Tools optional feature, plus the launcher package, a compatible runtime build, and your own copy of the demo. Keyboard and mouse and XInput controllers are supported.
 
-```powershell
+1. Extract the launcher package into a writable folder with a short path, such as `C:\Games\TS4`.
+2. Open `TimeSplitters4-Launcher.exe`. If your test build comes with an update channel, enter its local path or HTTPS URL in **Settings**.
+3. Choose **Import / Repair** and select the `TEST01236` folder or its parent folder.
+4. When the launcher asks for audio, select `PS3UPDAT.PUP` from the [official PlayStation PS3 system software page](https://www.playstation.com/en-us/support/hardware/ps3/system-software/).
+5. Install the available build and select **Play**. After setup, `TimeSplitters4.exe` starts the game directly with the same settings and installed runtime.
 
-powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
+Select the full demo folder so the launcher can access the executable and the game archives:
 
-.\TimeSplitters4-Launcher.exe
-
+```text
+TEST01236/
+└── USRDIR/
+    ├── EBOOT.BIN
+    └── pak/
+        └── cell/
+            ├── fsys.pak
+            ├── fsys.pak.00
+            ├── fsys.pak.01
+            ├── fsys.pak.02
+            └── fsys.pak.str
 ```
 
-Selecciona **Importar / Reparar** y tu carpeta original `TEST01236`, o la carpeta que la contiene. Debe conservar `USRDIR/EBOOT.BIN` y `USRDIR/pak/cell/fsys.pak*`. El launcher verifica el BIN original y los paquetes, prepara automáticamente `EBOOT.ELF` en `local/user/import/` y comprueba que coincida exactamente con el ELF admitido. Tu copia original se mantiene intacta. No necesitas RPCS3, Python ni descifrar archivos manualmente. Se conserva la compatibilidad con instalaciones antiguas que ya tienen EBOOT.ELF.
+The launcher verifies the files against the supported build, prepares the executable, and extracts the compatible audio module into its local data folder. Your original files stay intact. Import also applies DevilDwarf's MeleeFix for the double-barrel shotgun. The required files and hashes are listed in [requirements.json](requirements.json).
 
-El audio se prepara durante **Importar / Reparar**, sin una opción aparte en Ajustes. Si tus archivos contienen `sys/external/flashATRAC.pic`, se detecta y verifica automáticamente; en caso contrario, la edición pública pide el archivo oficial `PS3UPDAT.PUP` y ofrece un botón para abrir la descarga de PlayStation. El launcher verifica el contenedor, extrae únicamente el módulo de audio compatible y conserva intacto el PUP. El archivo verificado se copia a `local/user/audio/`. Al importar una demo compatible, el launcher prepara automáticamente las seis animaciones reparadas de MeleeFix, de DevilDwarf, en `local/user/fix/`. El arranque comprueba el arreglo y crea una vista local del juego con enlaces a tus archivos PAK. No modifica tu copia original.
+## Game menus and controls
 
-El ejecutable actual de la recompilación utiliza el arranque protegido, renderizado D3D12 fuera de pantalla y presentación GDI comprobados en una Radeon RX 5500 XT. Requiere las Herramientas de gráficos de Windows. El rendimiento sigue dependiendo de la escena.
+The test runtime opens on a main menu with **CastleTS4**, the available map, and a choice of **Particle Splitter**, **Sir Chimpalot**, or **Ye Olde Wench**. The selected character is retained when restarting a match. You can also adjust audio and video from the game menus. **Return to Main Menu** in the pause menu lets you change characters between matches. Local split screen is still pending.
 
-Al abrir el juego aparece un menú principal con **Map: CastleTS4** (el único mapa), **Character**, **Video Options**, **Audio Options**, **Start Match** y **Quit to Desktop**. Usa el ratón, las flechas y Enter, o la cruceta y A/B del mando. En **Character**, izquierda/derecha permite elegir **Particle Splitter** (el personaje inicial), **Sir Chimpalot** o **Ye Olde Wench**. **Start Match** guarda la elección y la aplica al primer jugador local antes de precargar sus modelos y brazos; los bots conservan sus personajes. Los ajustes de audio y vídeo se abren dentro de esta misma pantalla; **Apply** los guarda en la configuración compartida con la pausa. La partida empieza a cargar al seleccionar **Start Match**. El fondo del menú está integrado en el ejecutable y por ahora no tiene música. El menú inicial se dibuja por software y las protecciones gráficas empiezan a contar cuando se inicia la partida.
+| Action | Default input |
+| --- | --- |
+| Move | W, A, S, D |
+| Look | Mouse. Click inside the game window to capture it. |
+| Fire / aim | Left / right mouse button |
+| Jump / crouch / reload | Space / C / R |
+| Melee | Mouse button 4 |
+| Next / previous weapon | Scroll down / up |
+| Scores / pause | Tab / Enter |
+| Settings | F1 |
+| Exit the game | Esc when the F1 menu is closed |
 
-La demo completa y el firmware los proporciona el jugador. Las seis animaciones de MeleeFix están integradas en los ejecutables; los datos del jugador y las cachés se mantienen en la instalación local. `local/` está excluido de Git y de los paquetes del launcher.
+**F1** opens keyboard and mouse bindings, controller bindings, sensitivity, inverted look, vibration, and crosshair options. The **Visuals** tab lets you hide first-person arms while keeping the weapon visible and disable new blood effects. Select **Save** to apply your changes.
 
-## Arranque directo
+The launcher and its release notes are available in English, Spanish, Portuguese, French, and Italian. **Discord Rich Presence** is an opt-in setting that displays your activity in the desktop Discord client. Maintainer setup is covered in [DISCORD-SETUP.md](DISCORD-SETUP.md).
 
-En partida, **Enter** abre la pausa. **Return to Main Menu** pide confirmación **Yes / No**; **Yes** descarga la partida y vuelve al menú principal, donde puedes cambiar el personaje y empezar otra partida. Conserva los controles y los ajustes guardados. **Quit to Desktop** y **Esc** cierran el juego. El launcher mantiene la supervisión durante el regreso y cada nueva partida; los registros distinguen las sesiones dentro del mismo arranque.
+## Build the launcher
 
-Abre `TimeSplitters4.exe` para jugar sin abrir la interfaz del launcher. Comparte la demo importada, los controles, las partidas, las protecciones y la compilación instalada. La primera configuración de la demo y del firmware se realiza en `TimeSplitters4-Launcher.exe`. Ambos accesos detectan las nuevas compilaciones del canal local.
-
-## Idioma
-
-En **Ajustes → Idioma** puedes elegir Español, English, Português, Français o Italiano. El cambio se aplica al instante y se guarda automáticamente. Se traducen las pestañas, los botones, las opciones, los mensajes del launcher y las novedades. El idioma inicial sigue el de Windows cuando está disponible. Esto cambia el launcher; el idioma del juego no se modifica.
-
-## Compilaciones de prueba
-
-Publica un ejecutable ya compilado en el canal local.
-
-```powershell
-
-.\scripts\Publish-TestBuild.ps1 -Executable "C:\ruta\MyGameRecomp.exe" -RuntimeDirectory "C:\ruta\runtime"
-
-```
-
-`RuntimeDirectory` debe contener `libc++.dll` y `libunwind.dll`. El script añade el arranque protegido, comprueba las copias y escribe `local/channel.json` de forma atómica. Antes de publicar, actualiza las cinco traducciones de `assets/release-notes.json`; también puedes indicar otro JSON con `-NotesFile`. El manifiesto guarda las traducciones en `NotesLocalized` con las claves `es`, `en`, `pt`, `fr` e `it`. El script rechaza novedades nuevas sin sus cinco traducciones.
-
-El launcher detecta este canal al abrirse y al pulsar **Play**. Instala la compilación completa en una carpeta nueva, valida sus hashes y cambia la versión activa después de completar la instalación. Una actualización fallida conserva la compilación anterior y los datos del jugador.
-
-El script de compilación de la recompilación en este workspace publica automáticamente cada compilación correcta mediante este comando. La carpeta del launcher debe conservar su nombre y ubicación relativa para esa integración local.
-
-## Actualizaciones por internet
-
-En **Settings → Update channel**, escribe la URL HTTPS de un manifiesto `channel.json` que hayas publicado. El repositorio y la URL pública se eligen al publicar el proyecto.
-
-El botón **Check for updates** consulta el manifiesto, descarga los cuatro archivos de la compilación y los verifica antes de activarlos. Las comprobaciones automáticas al abrir el launcher consultan el canal. Las instalaciones remotas se realizan al pulsar el botón de actualización. Una compilación ya instalada puede jugarse sin conexión.
-
-```json
-
-{
-
-  "Schema": 1,
-
-  "Version": "2026.11.19.1",
-
-  "Notes": "Descripción de la compilación",
-
-  "Files": [
-
-    {
-
-      "Name": "MyGameRecomp.exe",
-
-      "Path": "https://servidor.example/releases/MyGameRecomp.exe",
-
-      "Sha256": "SHA256 real de 64 caracteres",
-
-      "Size": 123456
-
-    }
-
-  ]
-
-}
-
-```
-
-El manifiesto completo debe contener exactamente `MyGameRecomp.exe`, `libc++.dll`, `libunwind.dll` y `Start-TS4.ps1`. Usa los hashes y tamaños que produce `Publish-TestBuild.ps1`. Las rutas pueden ser URLs HTTPS absolutas o relativas al manifiesto. El launcher exige HTTPS también en las redirecciones.
-
-Las actualizaciones descritas corresponden a las compilaciones del juego. Para distribuir una nueva versión del propio launcher, vuelve a compilar y prepara su paquete.
-
-## Preparar los archivos de publicación
+Run this from the repository root on Windows. The script uses the .NET Framework C# compiler. `-PublicBuild` excludes any private firmware module from the output. You can build the launcher without the demo, firmware, or native runtime.
 
 ```powershell
-
-.\scripts\Package.ps1 -Kind launcher
-
-.\scripts\Package.ps1 -Kind runtime
-
+powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1 -PublicBuild
 ```
 
-`dist/TS4Launcher.zip` contiene el launcher, el acceso directo al juego, sus requisitos y estas instrucciones. `dist/TS4Runtime-<versión>.zip` contiene los cuatro archivos del runtime. El manifiesto y los archivos individuales preparados en `dist/runtime/` permiten alojar el canal de actualización en GitHub Releases o en otro servidor HTTPS.
-
-Para GitHub, sube los archivos de código, `src/`, `assets/`, `scripts/`, `requirements.json`, la configuración de .NET, las atribuciones y `.gitignore`. Los binarios de distribución pertenecen a Releases. Los datos locales permanecen excluidos.
-
-## Comprobaciones
+To run the launcher self-test:
 
 ```powershell
-
-Start-Process .\TimeSplitters4-Launcher.exe -ArgumentList '--self-test' -Wait
-
+$test = Start-Process .\TimeSplitters4-Launcher.exe -ArgumentList '--self-test' -PassThru -Wait
+$test.ExitCode
 Get-Content .\local\user\self-test-result.txt
-
 ```
 
-La comprobación cubre la instalación de actualizaciones, la detección de descargas alteradas, la conservación de la versión anterior, las rutas del manifiesto, HTTPS y la obligación de importar una demo compatible.
+A successful run exits with code `0` and reports `PASS`. It checks update verification, import validation, localization, settings persistence, and Discord IPC with a simulated client. Game performance and GPU compatibility are tested separately.
 
-La pestaña Partidas se ha eliminado: no se han observado archivos de partida guardada en esta demo. Ajustes ofrece el acceso a controles y registros; la configuración de F1 se conserva en local/user/controles.ini.
+## Packaging and updates
 
-La compilación de uso local puede incorporar tu codec privado desde local/private-firmware/flashATRAC.pic. Package.ps1 -Kind launcher siempre compila con -PublicBuild y excluye ese recurso del paquete público. El código para GitHub no incluye el firmware.
+If you maintain a compiled runtime, update `assets/release-notes.json` in all five languages, then prepare the local channel and packages. The runtime directory must contain `libc++.dll` and `libunwind.dll`.
 
-La versión admitida es el prototipo PS3 TEST01236 de noviembre de 2008 identificado en requirements.json. Su EBOOT.BIN usa SELF de depuración sin cifrado: la preparación integrada valida la cabecera y extrae únicamente el ELF indicado. No admite ejecutables retail cifrados ni otras compilaciones por aproximación. Los archivos truncados o alterados se rechazan; un ELF local dañado se vuelve a preparar y una extracción fallida conserva el resultado anterior.
+```powershell
+.\scripts\Publish-TestBuild.ps1 -Executable "C:\path\MyGameRecomp.exe" -RuntimeDirectory "C:\path\runtime"
+.\scripts\Package.ps1 -Kind launcher
+.\scripts\Package.ps1 -Kind runtime
+```
 
-## Firmware oficial y Discord
+| Output | Purpose |
+| --- | --- |
+| `dist/TS4Launcher.zip` | Launcher, direct game shortcut, configuration, and notices. |
+| `dist/TS4Runtime-<version>.zip` | Game runtime, libraries, startup script, and notices. |
+| `dist/runtime/` | Downloadable runtime files and their `channel.json` manifest. |
 
-El firmware se obtiene desde https://www.playstation.com/es-es/support/hardware/ps3/system-software/ . Durante Importar / Reparar, selecciona PS3UPDAT.PUP cuando el launcher lo solicite. Se verifican las tablas y HMAC del PUP, el contenido SCE y el SHA-256 final de flashATRAC.pic. Solo ese archivo se guarda en local/user/audio; no se instala el firmware en Windows. La extracción se ha probado con el PUP oficial que contiene la versión 4.93.
+By default, the launcher looks for `local/channel.json`. Online game updates require an HTTPS manifest and four downloadable files that are accessible without signing in. The launcher checks file sizes and SHA-256 hashes before activating a build. If verification fails, it keeps the previous installation. Launcher updates use a separate launcher package.
 
-Ajustes incluye Discord Rich Presence, desactivado inicialmente. Al activarlo, muestra la actividad durante el juego, tanto con el launcher como con el acceso directo. Si Discord no está abierto o no está configurado, se puede jugar igualmente. El Application ID del proyecto ya está configurado en discord.json. La imagen de Rich Presence debe estar subida en esa aplicación con la clave ts4_chainsaw; consulta DISCORD-SETUP.md. Ese identificador público se distribuye una sola vez para todos los jugadores; cada jugador no necesita crear una aplicación. Las pruebas IPC se han realizado con un servidor local simulado; la comprobación visible en Discord de escritorio sigue pendiente.
+## Reporting issues
 
-Guardar ajustes conserva el canal de actualizaciones, la comprobación automática, el idioma y la preferencia de Discord. El idioma y Discord también se aplican al cambiarlos. Las actualizaciones de la interfaz conservan los cambios pendientes en los campos; se permite guardar durante la partida y se muestra una confirmación junto al botón. Si una actualización está en curso, se espera a que termine antes de guardar.
+Include the game build, Windows version, GPU, and steps to reproduce the problem. Relevant logs are in `local/user/registros/`. Review the logs for personal paths before sharing. Keep your demo, firmware, and personal configuration local.
 
-## Controles dentro del juego (F1)
+## Contributors
 
-La opción Controls se ha retirado del menú de pausa. F1 ofrece Keyboard / Mouse para las teclas y sensibilidad del ratón, Controller para reasignar botones del mando XInput y More Settings para Inverse look, Vibration, Joystick sensitivity (10–400 %) y Crosshair (Off / Fix). En Controller selecciona una acción y elige el botón físico del desplegable; None quita esa asignación. Selecciona Save para aplicar y conservar los cambios en controles.ini. Inverse look afecta al eje vertical del ratón y del stick derecho; la sensibilidad del joystick ajusta la respuesta del stick derecho. Off oculta la mira normal y Fix mantiene la mira nativa centrada. El movimiento sigue en el stick izquierdo. Las teclas y opciones de vídeo existentes se conservan.
+- **JaviRomero115** — Project maintainer and playtesting.
+- **Codex (OpenAI)** — AI assistance with launcher development, testing, and documentation.
+- **DevilDwarf** — Double-barrel shotgun [MeleeFix](licenses/MeleeFix.txt).
 
-F1 también incluye Visuals, a la derecha de More Settings: Hands (On / Off) oculta los brazos de primera persona manteniendo las armas; Blood (On / Off) permite o impide nuevas salpicaduras, sangrado y manchas. Selecciona Save para aplicarlos y conservarlos. Blood On conserva las reglas originales de la demo; no añade sangre a personajes que no sangran. Las manchas anteriores conservan su duración normal.
+The runtime uses [ps3recomp](licenses/ps3recomp-MIT.txt) and [LLVM libraries](licenses/LLVM.txt). The firmware reader's format references are listed in [Firmware-formats.txt](licenses/Firmware-formats.txt).
 
-## Licencia
+## License
 
-El código propio del launcher se distribuye bajo la [licencia MIT](LICENSE),
-con el aviso `Copyright (c) 2026 JaviRomero115`.
-
-Esta licencia no cubre las imágenes, logos, iconos, animaciones de MeleeFix,
-archivos originales del juego, firmware ni binarios del runtime nativo del juego.
-Los avisos y condiciones de terceros se conservan. Consulta
-[LICENSING.md](LICENSING.md) y [licenses/](licenses/) para conocer el alcance.
+The original launcher code is under the [MIT License](LICENSE). The game, firmware, native runtime binaries, artwork, trademarks, and third-party resources retain their own terms. See [LICENSING.md](LICENSING.md) for the scope and notices.
