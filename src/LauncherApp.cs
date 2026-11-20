@@ -41,6 +41,7 @@ namespace TS4Launcher
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("MainWindow.xaml"))
                 window = (Window)XamlReader.Load(stream);
             Element<TextBox>("FeedInput").Text = core.Config.UpdateFeed;
+            Element<TextBox>("PlayerNameInput").Text = core.Config.PlayerName ?? "player 1";
             Element<CheckBox>("AutoCheckBox").IsChecked = core.Config.AutoCheck;
             SetImage("CourtyardImage", "courtyard.png");
             Element<Grid>("BodyGrid").SizeChanged += delegate { FitArtwork(); };
@@ -165,11 +166,13 @@ namespace TS4Launcher
         internal static void VerifySettingsUI(LauncherCore core)
         {
             string originalFeed = core.Config.UpdateFeed, originalLanguage = core.Config.Language;
+            string originalName = core.Config.PlayerName;
             bool originalAuto = core.Config.AutoCheck, originalDiscord = core.Config.DiscordRichPresence;
             var app = new LauncherApp(core);
             try {
                 app.Page("Settings");
                 app.Element<TextBox>("FeedInput").Text = "https://example.invalid/channel.json";
+                app.Element<TextBox>("PlayerNameInput").Text = "  José  ";
                 app.Element<CheckBox>("AutoCheckBox").IsChecked = false;
                 app.Refresh();
                 if (app.Element<TextBox>("FeedInput").Text != "https://example.invalid/channel.json" ||
@@ -181,13 +184,14 @@ namespace TS4Launcher
                 app.Element<Button>("SaveSettingsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var saved = new LauncherCore(core.Root);
                 if (saved.Config.UpdateFeed != "https://example.invalid/channel.json" || saved.Config.AutoCheck ||
-                    saved.Config.Language != "fr" || !saved.Config.DiscordRichPresence)
+                    saved.Config.Language != "fr" || !saved.Config.DiscordRichPresence || saved.Config.PlayerName != "José")
                     throw new Exception("Save Settings did not persist all visible preferences.");
                 if (app.Element<TextBlock>("SettingsStatus").Text != Localization.Text("fr", "Settings saved."))
                     throw new Exception("Save Settings did not confirm success in the selected language.");
                 var reopened = new LauncherApp(saved);
                 try {
                     if (reopened.Element<TextBox>("FeedInput").Text != "https://example.invalid/channel.json" ||
+                        reopened.Element<TextBox>("PlayerNameInput").Text != "José" ||
                         reopened.Element<CheckBox>("AutoCheckBox").IsChecked != false ||
                         reopened.Element<CheckBox>("DiscordPresenceCheck").IsChecked != true)
                         throw new Exception("Preferences did not reload when reopening the launcher.");
@@ -209,7 +213,7 @@ namespace TS4Launcher
                     throw new Exception("A relative update channel did not resolve beside the launcher.");
             } finally {
                 app.playing = false; app.window.Close();
-                core.SavePreferences(originalFeed, originalAuto, originalLanguage, originalDiscord);
+                core.SavePreferences(originalFeed, originalAuto, originalLanguage, originalDiscord, originalName);
             }
         }
 
@@ -308,8 +312,10 @@ namespace TS4Launcher
                 core.SavePreferences(Element<TextBox>("FeedInput").Text,
                     Element<CheckBox>("AutoCheckBox").IsChecked == true,
                     language < 0 ? core.Config.Language : Localization.Codes[language],
-                    Element<CheckBox>("DiscordPresenceCheck").IsChecked == true);
+                    Element<CheckBox>("DiscordPresenceCheck").IsChecked == true,
+                    Element<TextBox>("PlayerNameInput").Text);
                 Element<TextBox>("FeedInput").Text = core.Config.UpdateFeed;
+                Element<TextBox>("PlayerNameInput").Text = core.Config.PlayerName;
                 available = null;
                 if (previousDiscord != core.Config.DiscordRichPresence) RefreshDiscord();
                 ApplyLanguage();
@@ -373,12 +379,19 @@ namespace TS4Launcher
             if (busy || playing) return;
             busy = true;
             Refresh();
+            string stagedLauncher = null;
             try {
                 await Task.Run(delegate {
                     available = core.ReadChannel();
-                    if (!core.Feed.StartsWith("https://", StringComparison.OrdinalIgnoreCase) &&
+                    if ((available.GitHubAssets != null || !core.Feed.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) &&
                         !core.SameBuild(available, core.Installed())) core.Install(available, Status);
+                    stagedLauncher = LauncherUpdate.Stage(core, available);
                 });
+                if (!closed && stagedLauncher != null) {
+                    LauncherUpdate.Restart(stagedLauncher, available);
+                    window.Close();
+                    return;
+                }
             } catch (Exception error) {
                 Label("OperationStatus", error.Message);
             } finally { busy = false; if (!closed) Refresh(); }
@@ -401,11 +414,19 @@ namespace TS4Launcher
 
         private async Task Update()
         {
-            await Run(delegate {
+            string stagedLauncher = null;
+            if (await Run(delegate {
                 available = core.ReadChannel();
                 if (!core.SameBuild(available, core.Installed())) core.Install(available, Status);
                 core.VerifyRuntime();
-            }, "Installed build verified.");
+                stagedLauncher = LauncherUpdate.Stage(core, available);
+            }, "Installed build verified.") && stagedLauncher != null && !closed) {
+                try {
+                    LauncherUpdate.Restart(stagedLauncher, available);
+                    window.Close();
+                    return;
+                } catch (Exception error) { ShowError(error); }
+            }
             UpdateLabel();
         }
 
@@ -473,6 +494,8 @@ namespace TS4Launcher
         public static int Main(string[] arguments)
         {
             try {
+                if (arguments.Length > 0 && arguments[0] == "--apply-launcher-update")
+                    return LauncherUpdate.Apply(arguments);
                 var core = new LauncherCore(AppDomain.CurrentDomain.BaseDirectory);
                 if (arguments.Length > 0) return Commands.Run(core, arguments);
 #if DIRECT_GAME
@@ -489,7 +512,9 @@ namespace TS4Launcher
 #endif
             } catch (Exception error) {
                 if (arguments.Length > 0) {
-                    File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "local", "last-error.txt"), error.ToString());
+                    string local = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "local");
+                    Directory.CreateDirectory(local);
+                    File.WriteAllText(Path.Combine(local, "last-error.txt"), error.ToString());
                 } else {
                     string language = null;
                     try { language = new LauncherCore(AppDomain.CurrentDomain.BaseDirectory).Config.Language; } catch { }
@@ -525,6 +550,7 @@ namespace TS4Launcher
                     return 0;
             }
             if (arguments[0] == "--install") { core.Install(core.ReadChannel(), delegate { }); return 0; }
+            if (arguments[0] == "--verify-runtime") { core.VerifyRuntime(); return 0; }
             if (arguments[0] == "--verify") { core.VerifyRuntime(); core.VerifyDemo(true, delegate { }); return 0; }
             if (arguments[0] == "--test-game") {
                 using (var game = core.StartGame(true)) { game.WaitForExit(); return game.ExitCode; }

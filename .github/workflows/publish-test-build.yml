@@ -1,0 +1,71 @@
+name: Publish TS4 test build
+on:
+  push:
+    branches: [ts4-release]
+    paths: [TS4Launcher-GitHub.zip]
+permissions:
+  contents: write
+concurrency:
+  group: ts4-test-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish release
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir payload
+          unzip -q TS4Launcher-GitHub.zip -d payload
+          cp payload/runtime/release.json channel.json
+          version=$(jq -er '.Version | select(test("^[0-9.]+-[a-f0-9]+$"))' channel.json)
+          launcher_hash=$(jq -er '.Launcher.Sha256 | select(test("^[a-f0-9]{64}$"))' channel.json)
+          tag="test-$version-${launcher_hash:0:8}"
+          jq -e '([.Files[].Name] | sort) == ["MyGameRecomp.exe","Start-TS4.ps1","libc++.dll","libunwind.dll"] and .Launcher.Name == "TimeSplitters4-Launcher.exe"' channel.json >/dev/null
+          for name in MyGameRecomp.exe Start-TS4.ps1 libc++.dll libunwind.dll; do
+            sha=$(jq -er --arg name "$name" '.Files[] | select(.Name == $name) | .Sha256' channel.json)
+            echo "$sha  payload/runtime/$name" | sha256sum -c -
+          done
+          sha=$(jq -er '.Launcher.Sha256' channel.json)
+          echo "$sha  payload/TimeSplitters4-Launcher.exe" | sha256sum -c -
+          jq -r '.Notes, "", "Extract TS4Launcher-GitHub.zip and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. This test build targets the Radeon RX 5500 XT."' channel.json > release-notes.md
+          existing=$(gh release list --json tagName,isDraft --limit 100 | jq -r --arg tag "$tag" '.[] | select(.tagName == $tag) | .isDraft')
+          assets=(TS4Launcher-GitHub.zip channel.json payload/TimeSplitters4-Launcher.exe payload/runtime/MyGameRecomp.exe payload/runtime/Start-TS4.ps1 payload/runtime/libc++.dll payload/runtime/libunwind.dll)
+          if [[ "$existing" != "false" ]]; then
+            if [[ -z "$existing" ]]; then
+              gh release create "$tag" --draft --target "$GITHUB_SHA" --title "TS4 Test $version" --notes-file release-notes.md
+            fi
+            gh release upload "$tag" "${assets[@]}" --clobber
+            gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" > uploaded.json
+            for file in "${assets[@]}"; do
+              hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+              jq -e --arg name "$(basename "$file")" --arg hash "$hash" \
+                '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' uploaded.json >/dev/null
+            done
+            gh release edit "$tag" --draft=false --latest
+          fi
+          while IFS= read -r old; do
+            gh release delete "$old" --yes
+          done < <(gh release list --json tagName,isDraft --limit 100 | jq -r --arg tag "$tag" '.[] | select((.isDraft | not) and .tagName != $tag and (.tagName | startswith("test-"))) | .tagName')
+          gh release view "$tag" --json url,tagName,assets > release-receipt.json
+          gh release list --json tagName,isDraft --limit 100 | jq -e --arg tag "$tag" \
+            '[.[] | select((.isDraft | not) and (.tagName | startswith("test-"))) | .tagName] == [$tag]' >/dev/null
+      - name: Record publication result
+        if: always()
+        shell: bash
+        env:
+          PUBLISH_RESULT: ${{ steps.publish.outcome }}
+        run: |
+          set -euo pipefail
+          [[ -f release-receipt.json ]] || echo '{}' > release-receipt.json
+          jq --arg sha "$GITHUB_SHA" --arg result "$PUBLISH_RESULT" --arg run "$GITHUB_RUN_ID" \
+            '. + {commit: $sha, result: $result, run: $run}' release-receipt.json > status.json
+          blob=$(git hash-object -w status.json)
+          tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
+          receipt=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$tree" -m 'Record test release result')
+          git push --force origin "$receipt:refs/heads/ts4-release-status"

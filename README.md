@@ -6,17 +6,17 @@ The launcher imports and verifies your own copy of the `TEST01236` demo, prepare
 
 ## Project status
 
-The project is in private testing. A stable 30 FPS is the current performance target, and frame rates still vary by scene. The current test runtime checks for an **AMD Radeon RX 5500 XT**. Support for other GPUs still needs testing and changes to the startup check. Playable packages will appear on the [Releases page](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases) when a public build is ready.
+The project is in private testing. A stable 30 FPS is the current performance target, and frame rates still vary by scene. The current test runtime checks for an **AMD Radeon RX 5500 XT**. Testers with access to the repository can download `TS4Launcher-GitHub.zip` from the [latest release](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/latest).
 
 ## Getting started
 
 To play a test build, you need a Windows x64 PC with .NET Framework 4.8, Direct3D 12 and the Windows Graphics Tools optional feature, plus the launcher package, a compatible runtime build, and your own copy of the demo. Keyboard and mouse and XInput controllers are supported.
 
 1. Extract the launcher package into a writable folder with a short path, such as `C:\Games\TS4`.
-2. Open `TimeSplitters4-Launcher.exe`. If your test build comes with an update channel, enter its local path or HTTPS URL in **Settings**.
+2. Open `TimeSplitters4-Launcher.exe`. The GitHub ZIP includes a verified runtime and selects the GitHub update channel automatically.
 3. Choose **Import / Repair** and select the `TEST01236` folder or its parent folder.
 4. When the launcher asks for audio, select `PS3UPDAT.PUP` from the [official PlayStation PS3 system software page](https://www.playstation.com/en-us/support/hardware/ps3/system-software/).
-5. Install the available build and select **Play**. After setup, `TimeSplitters4.exe` starts the game directly with the same settings and installed runtime.
+5. Select **Play**. After setup, `TimeSplitters4.exe` starts the game directly with the same settings and installed runtime.
 
 Select the full demo folder so the launcher can access the executable and the game archives:
 
@@ -89,7 +89,11 @@ If you maintain a compiled runtime, update `assets/release-notes.json` in all fi
 | `dist/TS4Runtime-<version>.zip` | Game runtime, libraries, startup script, and notices. |
 | `dist/runtime/` | Downloadable runtime files and their `channel.json` manifest. |
 
-By default, the launcher looks for `local/channel.json`. Online game updates require an HTTPS manifest and four downloadable files that are accessible without signing in. The launcher checks file sizes and SHA-256 hashes before activating a build. If verification fails, it keeps the previous installation. Launcher updates use a separate launcher package.
+Developer builds use `local/channel.json` by default. The GitHub package checks for a new runtime and launcher on startup when automatic updates are enabled. The launcher checks file sizes and SHA-256 hashes before activating a build. If verification fails, it keeps the previous installation. A verified launcher update restarts the launcher to finish applying it.
+
+While the repository is private, each tester needs their own GitHub access. For automatic downloads, provide that tester's GitHub token with repository contents read access through the Windows user environment variable `TS4_GITHUB_TOKEN`. The launcher sends it only to the API for this repository. A tester without a token can still use the bundled build and download a newer ZIP from the Releases page after signing in.
+
+To publish a verified build, run `scripts/Publish-GitHubTestBuild.ps1` with your SSH deploy key and known-hosts file. The script sends the package through the `ts4-release` branch. GitHub Actions uploads and verifies the new release, marks it as latest, and then removes older releases from this test channel. Use the [workflow page](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/actions/workflows/publish-test-build.yml) to check the result.
 
 ## Reporting issues
 

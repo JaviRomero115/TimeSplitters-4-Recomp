@@ -23,6 +23,7 @@ namespace TS4Launcher
         public string InstalledFolder = "";
         public string Language = "";
         public bool DiscordRichPresence = false;
+        public string PlayerName = "player 1";
     }
 
     public sealed class RequiredFile
@@ -57,6 +58,9 @@ namespace TS4Launcher
         public string Notes;
         public Dictionary<string, string> NotesLocalized;
         public ReleaseFile[] Files;
+        public ReleaseFile Launcher;
+        [ScriptIgnore]
+        public Dictionary<string, string> GitHubAssets;
     }
 
     public sealed class LauncherCore
@@ -65,8 +69,14 @@ namespace TS4Launcher
         public readonly string State;
         public Configuration Config;
         public readonly Requirements Requirements;
-        public string Feed { get { return String.IsNullOrWhiteSpace(Config.UpdateFeed)
-            ? System.IO.Path.Combine(Root, "local", "channel.json") : Config.UpdateFeed.Trim(); } }
+        internal const string GitHubFeed = "https://api.github.com/repos/JaviRomero115/TimeSplitters-4-Recomp/releases/latest";
+        public string Feed { get {
+            if (!String.IsNullOrWhiteSpace(Config.UpdateFeed)) return Config.UpdateFeed.Trim();
+            return File.Exists(System.IO.Path.Combine(Root, "github-channel.txt"))
+                ? GitHubFeed : System.IO.Path.Combine(Root, "local", "channel.json");
+        } }
+        private string RuntimeFolder { get { return String.IsNullOrWhiteSpace(Config.InstalledFolder)
+            ? System.IO.Path.Combine(Root, "runtime") : Config.InstalledFolder; } }
         private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 1024 * 1024 };
         private static readonly string[] RuntimeFiles = {
             "MyGameRecomp.exe", "libc++.dll", "libunwind.dll", "Start-TS4.ps1"
@@ -93,8 +103,18 @@ namespace TS4Launcher
             WriteJson(System.IO.Path.Combine(State, "launcher.json"), Config);
         }
 
-        public void SavePreferences(string feed, bool autoCheck, string language, bool discord)
+        private static bool IsPlayerNameCharacter(char value)
         {
+            return (value >= ' ' && value <= '~' && (Char.IsLetterOrDigit(value) || " -_.'".Contains(value))) ||
+                (value >= '\u00C0' && value <= '\u00FF' && Char.IsLetter(value));
+        }
+
+        public void SavePreferences(string feed, bool autoCheck, string language, bool discord, string playerName)
+        {
+            playerName = (playerName ?? "").Trim().Normalize(NormalizationForm.FormC);
+            if (playerName.Length > 20 || !playerName.All(IsPlayerNameCharacter))
+                throw new InvalidDataException("Use up to 20 letters, numbers, spaces, apostrophes, dots, underscores or hyphens for the player name.");
+            if (playerName.Length == 0) playerName = "player 1";
             feed = (feed ?? "").Trim();
             if (feed.Length > 0) {
                 Uri uri;
@@ -112,16 +132,19 @@ namespace TS4Launcher
             var previousAuto = Config.AutoCheck;
             var previousLanguage = Config.Language;
             var previousDiscord = Config.DiscordRichPresence;
+            var previousName = Config.PlayerName;
             Config.UpdateFeed = feed;
             Config.AutoCheck = autoCheck;
             Config.Language = Localization.Normalize(language);
             Config.DiscordRichPresence = discord;
+            Config.PlayerName = playerName;
             try { Save(); }
             catch {
                 Config.UpdateFeed = previousFeed;
                 Config.AutoCheck = previousAuto;
                 Config.Language = previousLanguage;
                 Config.DiscordRichPresence = previousDiscord;
+                Config.PlayerName = previousName;
                 throw;
             }
         }
@@ -311,8 +334,7 @@ namespace TS4Launcher
 
         public Release Installed()
         {
-            if (String.IsNullOrWhiteSpace(Config.InstalledFolder)) return null;
-            var path = System.IO.Path.Combine(Config.InstalledFolder, "release.json");
+            var path = System.IO.Path.Combine(RuntimeFolder, "release.json");
             return File.Exists(path) ? ReadJson<Release>(path) : null;
         }
 
@@ -324,10 +346,19 @@ namespace TS4Launcher
                 throw new InvalidDataException("Invalid update manifest.");
             if (!new HashSet<string>(release.Files.Select(f => f.Name), StringComparer.OrdinalIgnoreCase)
                 .SetEquals(RuntimeFiles)) throw new InvalidDataException("Unexpected update files.");
-            foreach (var file in release.Files)
-                if (file.Size < 1 || file.Size > 512L * 1024 * 1024 || file.Sha256 == null ||
-                    file.Sha256.Length != 64 || file.Sha256.Any(c => !Uri.IsHexDigit(c)) || String.IsNullOrWhiteSpace(file.Path))
-                    throw new InvalidDataException("Invalid update file metadata.");
+            foreach (var file in release.Files) ValidateReleaseFile(file);
+            if (release.Launcher != null) {
+                ValidateReleaseFile(release.Launcher);
+                if (release.Launcher.Name != LauncherUpdate.Name || release.Launcher.Path != LauncherUpdate.Name)
+                    throw new InvalidDataException("Invalid launcher update file.");
+            }
+        }
+
+        private static void ValidateReleaseFile(ReleaseFile file)
+        {
+            if (file.Size < 1 || file.Size > 512L * 1024 * 1024 || file.Sha256 == null ||
+                file.Sha256.Length != 64 || file.Sha256.Any(c => !Uri.IsHexDigit(c)) || String.IsNullOrWhiteSpace(file.Path))
+                throw new InvalidDataException("Invalid update file metadata.");
         }
 
         private static bool IsRemote(string path)
@@ -336,7 +367,7 @@ namespace TS4Launcher
             return Uri.TryCreate(path, UriKind.Absolute, out uri) && !uri.IsFile;
         }
 
-        private static Stream OpenHttps(string url)
+        private static Stream OpenHttps(string url, bool github = false, bool binary = false)
         {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
             for (int redirect = 0; redirect < 6; ++redirect)
@@ -345,6 +376,14 @@ namespace TS4Launcher
                 if (uri.Scheme != Uri.UriSchemeHttps) throw new InvalidDataException("Online update URLs must use HTTPS.");
                 var request = (HttpWebRequest)WebRequest.Create(uri);
                 request.UserAgent = "TS4DemoLauncher/1.0";
+                if (github && uri.Host == "api.github.com" && uri.Port == 443 &&
+                    uri.AbsolutePath.StartsWith("/repos/JaviRomero115/TimeSplitters-4-Recomp/releases/", StringComparison.Ordinal))
+                {
+                    request.Accept = binary ? "application/octet-stream" : "application/vnd.github+json";
+                    request.Headers["X-GitHub-Api-Version"] = "2022-11-28";
+                    var token = Environment.GetEnvironmentVariable("TS4_GITHUB_TOKEN");
+                    if (!String.IsNullOrWhiteSpace(token)) request.Headers["Authorization"] = "Bearer " + token.Trim();
+                }
                 request.Timeout = 20000;
                 request.ReadWriteTimeout = 30000;
                 request.AllowAutoRedirect = false;
@@ -364,6 +403,7 @@ namespace TS4Launcher
 
         public Release ReadChannel()
         {
+            if (Feed == GitHubFeed) return ReadGitHubChannel();
             string text;
             if (IsRemote(Feed))
             {
@@ -382,6 +422,46 @@ namespace TS4Launcher
             var release = json.Deserialize<Release>(text.TrimStart('\uFEFF'));
             ValidateRelease(release);
             return release;
+        }
+
+        private sealed class GitHubAsset { public string name { get; set; } public long id { get; set; } }
+        private sealed class GitHubRelease { public GitHubAsset[] assets { get; set; } }
+
+        private string ReadGitHubJson(string url, bool asset)
+        {
+            using (var stream = OpenHttps(url, true, asset))
+            using (var memory = new MemoryStream()) {
+                CopyBounded(stream, memory, 1024 * 1024);
+                return Encoding.UTF8.GetString(memory.ToArray()).TrimStart('\uFEFF');
+            }
+        }
+
+        private Release ReadGitHubChannel()
+        {
+            var assets = json.Deserialize<GitHubRelease>(ReadGitHubJson(GitHubFeed, false)).assets;
+            if (assets == null) throw new InvalidDataException("The GitHub release has no downloadable files.");
+            string assetRoot = GitHubFeed.Substring(0, GitHubFeed.LastIndexOf('/') + 1) + "assets/";
+            var urls = assets.Where(a => a.id > 0 && !String.IsNullOrEmpty(a.name))
+                .ToDictionary(a => a.name, a => assetRoot + a.id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
+            string manifest;
+            if (!urls.TryGetValue("channel.json", out manifest)) throw new InvalidDataException("The GitHub release has no update manifest.");
+            var release = json.Deserialize<Release>(ReadGitHubJson(manifest, true));
+            ValidateRelease(release);
+            foreach (var file in release.Files.Concat(release.Launcher == null ? new ReleaseFile[0] : new[] { release.Launcher }))
+                if (file.Path != file.Name || !urls.ContainsKey(file.Name))
+                    throw new InvalidDataException("A verified update file is missing from this GitHub release.");
+            release.GitHubAssets = urls;
+            return release;
+        }
+
+        internal void DownloadLauncher(Release release, string destination)
+        {
+            if (release.GitHubAssets == null || release.Launcher == null)
+                throw new InvalidDataException("No GitHub launcher update is available.");
+            using (var output = File.Create(destination))
+            using (var input = OpenHttps(release.GitHubAssets[release.Launcher.Name], true, true))
+                CopyBounded(input, output, release.Launcher.Size);
+            CheckFile(destination, release.Launcher.Size, release.Launcher.Sha256, true);
         }
 
         private static void CopyBounded(Stream input, Stream output, long limit)
@@ -419,7 +499,12 @@ namespace TS4Launcher
                     var destination = System.IO.Path.Combine(stage, file.Name);
                     using (var output = File.Create(destination))
                     {
-                        if (IsRemote(Feed))
+                        if (release.GitHubAssets != null)
+                        {
+                            using (var input = OpenHttps(release.GitHubAssets[file.Name], true, true))
+                                CopyBounded(input, output, file.Size);
+                        }
+                        else if (IsRemote(Feed))
                         {
                             var source = new Uri(new Uri(Feed), file.Path);
                             using (var input = OpenHttps(source.AbsoluteUri)) CopyBounded(input, output, file.Size);
@@ -448,26 +533,29 @@ namespace TS4Launcher
             var release = Installed();
             ValidateRelease(release);
             foreach (var file in release.Files)
-                CheckFile(System.IO.Path.Combine(Config.InstalledFolder, file.Name), file.Size, file.Sha256, true);
+                CheckFile(System.IO.Path.Combine(RuntimeFolder, file.Name), file.Size, file.Sha256, true);
         }
 
         public Process StartGame(bool isolated)
         {
             VerifyRuntime();
             VerifyDemo(false, delegate { });
-            var script = System.IO.Path.Combine(Config.InstalledFolder, "Start-TS4.ps1");
+            var script = System.IO.Path.Combine(RuntimeFolder, "Start-TS4.ps1");
             var arguments = "-NoLogo -NoProfile -ExecutionPolicy Bypass -File " + Quote(script)
                 + " -Elf " + Quote(Config.ElfPath) + " -Game " + Quote(Config.DataRoot)
                 + " -Firmware " + Quote(Config.FirmwareRoot) + " -Patch " + Quote(Config.PatchRoot)
                 + " -StateRoot " + Quote(State) + (isolated ? " -Isolated" : "");
-            return Process.Start(new ProcessStartInfo {
+            var startInfo = new ProcessStartInfo {
                 FileName = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.System), "WindowsPowerShell/v1.0/powershell.exe"),
                 Arguments = arguments, UseShellExecute = false, CreateNoWindow = true,
                 WorkingDirectory = State, WindowStyle = ProcessWindowStyle.Hidden
-            });
+            };
+            startInfo.EnvironmentVariables["TS4_PLAYER_NAME"] = Config.PlayerName ?? "player 1";
+            startInfo.EnvironmentVariables.Remove("TS4_GITHUB_TOKEN");
+            return Process.Start(startInfo);
         }
 
-        private static string Quote(string text)
+        internal static string Quote(string text)
         {
             if (text.IndexOf('"') >= 0 || text.IndexOf('\r') >= 0 || text.IndexOf('\n') >= 0)
                 throw new InvalidDataException("Invalid path.");
