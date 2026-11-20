@@ -74,9 +74,9 @@ namespace TS4Launcher
         public readonly Requirements Requirements;
         internal const string GitHubFeed = "https://api.github.com/repos/JaviRomero115/TimeSplitters-4-Recomp/releases/latest";
         public string Feed { get {
-            if (!String.IsNullOrWhiteSpace(Config.UpdateFeed)) return Config.UpdateFeed.Trim();
-            return File.Exists(System.IO.Path.Combine(Root, "github-channel.txt"))
-                ? GitHubFeed : System.IO.Path.Combine(Root, "local", "channel.json");
+            if (File.Exists(System.IO.Path.Combine(Root, "github-channel.txt"))) return GitHubFeed;
+            return String.IsNullOrWhiteSpace(Config.UpdateFeed) ? System.IO.Path.Combine(Root, "local", "channel.json")
+                : Config.UpdateFeed.Trim();
         } }
         private string RuntimeFolder { get {
             var bundled = System.IO.Path.Combine(Root, "runtime");
@@ -121,38 +121,22 @@ namespace TS4Launcher
                 (value >= '\u00C0' && value <= '\u00FF' && Char.IsLetter(value));
         }
 
-        public void SavePreferences(string feed, bool autoCheck, string language, bool discord, string playerName)
+        public void SavePreferences(bool autoCheck, string language, bool discord, string playerName)
         {
             playerName = (playerName ?? "").Trim().Normalize(NormalizationForm.FormC);
             if (playerName.Length > 20 || !playerName.All(IsPlayerNameCharacter))
                 throw new InvalidDataException("Use up to 20 letters, numbers, spaces, apostrophes, dots, underscores or hyphens for the player name.");
             if (playerName.Length == 0) playerName = "player 1";
-            feed = (feed ?? "").Trim();
-            if (feed.Length > 0) {
-                Uri uri;
-                if (Uri.TryCreate(feed, UriKind.Absolute, out uri)) {
-                    if (uri.IsFile) feed = System.IO.Path.GetFullPath(uri.LocalPath);
-                    else if (uri.Scheme != Uri.UriSchemeHttps)
-                        throw new InvalidDataException("Online update channels must use HTTPS.");
-                } else {
-                    if (feed.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                        throw new InvalidDataException("Enter a valid HTTPS update URL or a local channel.json path.");
-                    feed = System.IO.Path.GetFullPath(System.IO.Path.Combine(Root, feed));
-                }
-            }
-            var previousFeed = Config.UpdateFeed;
             var previousAuto = Config.AutoCheck;
             var previousLanguage = Config.Language;
             var previousDiscord = Config.DiscordRichPresence;
             var previousName = Config.PlayerName;
-            Config.UpdateFeed = feed;
             Config.AutoCheck = autoCheck;
             Config.Language = Localization.Normalize(language);
             Config.DiscordRichPresence = discord;
             Config.PlayerName = playerName;
             try { Save(); }
             catch {
-                Config.UpdateFeed = previousFeed;
                 Config.AutoCheck = previousAuto;
                 Config.Language = previousLanguage;
                 Config.DiscordRichPresence = previousDiscord;
@@ -428,7 +412,7 @@ namespace TS4Launcher
             }
             else
             {
-                if (!File.Exists(Feed)) throw new FileNotFoundException("No update channel is configured yet. Choose a channel.json in Settings.");
+                if (!File.Exists(Feed)) throw new FileNotFoundException("No local test build is available yet.");
                 text = File.ReadAllText(Feed, Encoding.UTF8);
             }
             var release = json.Deserialize<Release>(text.TrimStart('\uFEFF'));
@@ -462,7 +446,15 @@ namespace TS4Launcher
 
         private Release ReadGitHubChannel()
         {
-            var github = json.Deserialize<GitHubRelease>(ReadGitHubJson(GitHubFeed, false));
+            GitHubRelease github;
+            try { github = json.Deserialize<GitHubRelease>(ReadGitHubJson(GitHubFeed, false)); }
+            catch (WebException error) {
+                var response = error.Response as HttpWebResponse;
+                if (response == null || (response.StatusCode != HttpStatusCode.NotFound &&
+                    response.StatusCode != HttpStatusCode.Unauthorized)) throw;
+                response.Dispose();
+                throw new InvalidDataException("GitHub updates are unavailable. For private testing, check repository access and TS4_GITHUB_TOKEN.", error);
+            }
             var assets = github.assets;
             if (assets == null) throw new InvalidDataException("The GitHub release has no downloadable files.");
             string assetRoot = GitHubFeed.Substring(0, GitHubFeed.LastIndexOf('/') + 1) + "assets/";

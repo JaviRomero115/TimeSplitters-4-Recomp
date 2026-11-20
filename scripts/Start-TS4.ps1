@@ -1,4 +1,4 @@
-﻿param(
+param(
     [Parameter(Mandatory=$true)][string]$Elf,
     [Parameter(Mandatory=$true)][string]$Game,
     [Parameter(Mandatory=$true)][string]$Firmware,
@@ -96,6 +96,11 @@ $env:TS4_FLIP_EVENT_WAIT='1'
 $env:TS4_SRV_REUSE='1'
 $env:TS4_PAD_MOUSE='1'
 $env:TS4_CONTROLS_INI=Join-Path $stateRoot 'controles.ini'
+$env:TS4_MENU_MUSIC=$null
+$menuTrack=Join-Path $stateRoot 'menu-music.wav'
+if (!$Isolated -and (Test-Path -LiteralPath $menuTrack -PathType Leaf)) {
+    $env:TS4_MENU_MUSIC=$menuTrack
+}
 $env:TS4_NV0039='1'
 $env:RSX_FP_CTRL_AUTO='1'
 # Storm lighting uses the fragment constants captured for each draw.

@@ -23,6 +23,18 @@
     "LANGUE",
     "LINGUA"
   ],
+  "PLAYER NAME": [
+    "NOMBRE DEL JUGADOR",
+    "NOME DO JOGADOR",
+    "NOM DU JOUEUR",
+    "NOME DEL GIOCATORE"
+  ],
+  "Use up to 20 letters, numbers, spaces, apostrophes, dots, underscores or hyphens for the player name.": [
+    "Escribe hasta 20 caracteres. Puedes usar letras latinas, números, espacios, apóstrofos, puntos y guiones.",
+    "Use até 20 caracteres. Pode usar letras latinas, números, espaços, apóstrofos, pontos e hífenes.",
+    "Saisissez au maximum 20 caractères. Utilisez des lettres latines, des chiffres, des espaces, des apostrophes, des points ou des tirets.",
+    "Usa fino a 20 caratteri. Puoi usare lettere latine, numeri, spazi, apostrofi, punti e trattini."
+  ],
   "TIME TO SPLIT": [
     "TIME TO SPLIT",
     "TIME TO SPLIT",
@@ -101,11 +113,11 @@
     "Disponible  ",
     "Disponibile  "
   ],
-  "Checking the test channel…": [
-    "Comprobando el canal de pruebas…",
-    "A verificar o canal de testes…",
-    "Vérification du canal de test…",
-    "Verifica del canale di prova…"
+  "Checking for updates…": [
+    "Buscando actualizaciones…",
+    "A procurar atualizações…",
+    "Recherche des mises à jour…",
+    "Ricerca aggiornamenti…"
   ],
   "CHECK FOR UPDATES": [
     "BUSCAR ACTUALIZACIONES",
@@ -173,18 +185,6 @@
     "CHOISIR LE DOSSIER DU FIRMWARE",
     "SCEGLI CARTELLA DEL FIRMWARE"
   ],
-  "UPDATE CHANNEL": [
-    "CANAL DE ACTUALIZACIONES",
-    "CANAL DE ATUALIZAÇÕES",
-    "CANAL DE MISE À JOUR",
-    "CANALE AGGIORNAMENTI"
-  ],
-  "HTTPS URL of a published channel.json, or a local channel.json file.": [
-    "URL HTTPS de un channel.json publicado o ruta a un archivo channel.json local.",
-    "URL HTTPS de um channel.json publicado ou caminho de um ficheiro channel.json local.",
-    "URL HTTPS d'un channel.json publié ou chemin d'un fichier channel.json local.",
-    "URL HTTPS di un channel.json pubblicato o percorso di un file channel.json locale."
-  ],
   "Check for updates when the launcher opens": [
     "Buscar actualizaciones al abrir el launcher",
     "Procurar atualizações ao abrir o launcher",
@@ -251,12 +251,6 @@
     "Version, démo, firmware et correctif de mêlée vérifiés.",
     "Versione, demo, firmware e correzione corpo a corpo verificati."
   ],
-  "Online update channels must use HTTPS.": [
-    "Los canales de actualización por internet deben usar HTTPS.",
-    "Os canais de atualização pela Internet devem usar HTTPS.",
-    "Les canaux de mise à jour en ligne doivent utiliser HTTPS.",
-    "I canali di aggiornamento online devono usare HTTPS."
-  ],
   "Saved. Use Check for Updates on the Play page.": [
     "Guardado. Pulsa Buscar actualizaciones en la pestaña Jugar.",
     "Guardado. Prima Procurar atualizações no separador Jogar.",
@@ -281,11 +275,11 @@
     "Choisissez votre dossier de firmware audio PS3 pour terminer la configuration.",
     "Scegli la tua cartella del firmware audio PS3 per completare la configurazione."
   ],
-  "Choose an update channel in Settings.": [
-    "Elige un canal de actualizaciones en Ajustes.",
-    "Escolha um canal de atualizações nas Definições.",
-    "Choisissez un canal de mise à jour dans les Paramètres.",
-    "Scegli un canale aggiornamenti nelle Impostazioni."
+  "Updates not checked yet.": [
+    "Aún no se han buscado actualizaciones.",
+    "Ainda não foram procuradas atualizações.",
+    "Aucune vérification des mises à jour pour le moment.",
+    "Aggiornamenti non ancora verificati."
   ],
   "Up to date.": [
     "Todo actualizado.",
@@ -425,11 +419,11 @@
     "Trop de redirections de mise à jour.",
     "Troppi reindirizzamenti di aggiornamento."
   ],
-  "No update channel is configured yet. Choose a channel.json in Settings.": [
-    "No hay ningún canal configurado. Selecciona un channel.json en Ajustes.",
-    "Nenhum canal configurado. Selecione um channel.json nas Definições.",
-    "Aucun canal configuré. Sélectionnez un channel.json dans les Paramètres.",
-    "Nessun canale configurato. Seleziona un channel.json nelle Impostazioni."
+  "No local test build is available yet.": [
+    "Aún no hay una compilación de prueba local.",
+    "Ainda não há uma versão de teste local.",
+    "Aucune version de test locale n’est disponible.",
+    "Non è ancora disponibile una versione di prova locale."
   ],
   "Update exceeded its declared size.": [
     "La actualización supera el tamaño declarado.",
@@ -629,11 +623,11 @@
     "Une opération est en cours. Vous pourrez enregistrer les paramètres une fois celle-ci terminée.",
     "È in corso una operazione. Potrai salvare le impostazioni al termine."
   ],
-  "Enter a valid HTTPS update URL or a local channel.json path.": [
-    "Introduce una URL HTTPS válida o la ruta de un channel.json local.",
-    "Introduza um URL HTTPS válido ou o caminho de um channel.json local.",
-    "Saisissez une URL HTTPS valide ou le chemin local du fichier channel.json.",
-    "Inserisci un URL HTTPS valido o il percorso di un file channel.json locale."
+  "GitHub updates are unavailable. For private testing, check repository access and TS4_GITHUB_TOKEN.": [
+    "No se pudo consultar GitHub. Si el repositorio es privado, revisa el acceso y TS4_GITHUB_TOKEN.",
+    "Não foi possível consultar o GitHub. Se o repositório for privado, verifique o acesso e TS4_GITHUB_TOKEN.",
+    "GitHub est inaccessible. Si le dépôt est privé, vérifiez l’accès et TS4_GITHUB_TOKEN.",
+    "Impossibile consultare GitHub. Se il repository è privato, verifica l’accesso e TS4_GITHUB_TOKEN."
   ],
   "Show TimeSplitters 4 tech demo on Discord while you play.": [
     "Muestra TimeSplitters 4 tech demo en Discord mientras juegas.",

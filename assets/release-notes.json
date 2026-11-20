@@ -1,7 +1,7 @@
 ﻿{
-  "es": "Un solo ZIP para instalar y actualizar. La prueba admite adaptadores de hardware compatibles con Direct3D 12.",
-  "en": "One ZIP for installation and updates. This test build supports compatible Direct3D 12 hardware adapters.",
-  "pt": "Um só ZIP para instalar e atualizar. Esta versão de teste aceita adaptadores de hardware compatíveis com Direct3D 12.",
-  "fr": "Un seul ZIP pour l’installation et les mises à jour. Cette version de test accepte les cartes compatibles avec Direct3D 12.",
-  "it": "Un solo ZIP per installazione e aggiornamenti. Questa versione di prova accetta schede compatibili con Direct3D 12."
+  "es": "CastleTS4 tiene Exploración libre y Deathmatch con ocho bots. El menú principal incorpora el sonido de navegación y muestra la música, las armas y el número de jugadores. Solo Deathmatch muestra la clasificación. Se han desactivado los atajos de depuración de la demo.",
+  "en": "CastleTS4 now has Free Roam and Deathmatch with eight bots. The main menu plays the navigation sound and shows map music, weapons, and player count. Rank is shown only in Deathmatch. The demo's debug shortcuts are disabled.",
+  "pt": "CastleTS4 tem exploração livre e Deathmatch com oito bots. O menu principal reproduz o som de navegação e mostra a música do mapa, as armas e o número de jogadores. A classificação só aparece no Deathmatch. Os atalhos de depuração da demo foram desativados.",
+  "fr": "CastleTS4 propose une exploration libre et un Deathmatch avec huit bots. Le menu principal joue le son de navigation et affiche la musique de la carte, les armes et le nombre de joueurs. Le classement apparaît uniquement en Deathmatch. Les raccourcis de débogage de la démo sont désactivés.",
+  "it": "CastleTS4 offre l’esplorazione libera e il Deathmatch con otto bot. Il menu principale riproduce il suono di navigazione e mostra la musica della mappa, le armi e il numero di giocatori. La classifica appare solo in Deathmatch. Le scorciatoie di debug della demo sono disattivate."
 }

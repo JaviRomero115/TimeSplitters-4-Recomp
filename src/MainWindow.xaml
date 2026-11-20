@@ -146,7 +146,7 @@
                 </Grid.ColumnDefinitions>
                 <StackPanel>
                   <TextBlock x:Name="InstalledText" Text="No test build installed." FontSize="13" Tag="No test build installed." />
-                  <TextBlock x:Name="UpdateStatus" Text="Checking the test channel…" Foreground="#ADB3B8" FontSize="12" TextWrapping="Wrap" Margin="0,3,10,0" Tag="Checking the test channel…" />
+                  <TextBlock x:Name="UpdateStatus" Text="Updates not checked yet." Foreground="#ADB3B8" FontSize="12" TextWrapping="Wrap" Margin="0,3,10,0" Tag="Updates not checked yet." />
                 </StackPanel>
                 <Button x:Name="UpdateButton" Grid.Column="1" Content="CHECK FOR UPDATES" Height="41" VerticalAlignment="Top" FontSize="12" Tag="CHECK FOR UPDATES" />
               </Grid>
@@ -159,11 +159,11 @@
             <TextBlock Text="LANGUAGE" Tag="LANGUAGE" Foreground="{StaticResource Orange}" Margin="0,0,0,7"/>
             <ComboBox x:Name="LanguageSelector" MinHeight="36" FontSize="14" Foreground="#111111" Background="#EEEEEE" Margin="0,0,0,16" HorizontalContentAlignment="Left" Padding="8,4"/>
             <TextBlock Text="SETTINGS" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" Tag="SETTINGS" />
+            <Label x:Name="PlayerNameLabel" Content="PLAYER NAME" Tag="PLAYER NAME" Target="{Binding ElementName=PlayerNameInput}" Padding="0" Foreground="{StaticResource Orange}" Margin="0,0,0,7" />
+            <TextBox x:Name="PlayerNameInput" MaxLength="20" Margin="0,0,0,16" AutomationProperties.LabeledBy="{Binding ElementName=PlayerNameLabel}" />
             <TextBlock Text="DEMO FILES" Foreground="{StaticResource Orange}" Margin="0,0,0,7" Tag="DEMO FILES" />
             <TextBlock x:Name="DemoPathText" Text="No demo imported." TextWrapping="Wrap" Foreground="#B7BDC5" FontSize="12" Margin="0,0,0,7" Tag="No demo imported." />
             <Button x:Name="ChooseDemoButton" Content="CHOOSE DEMO FOLDER" Height="36" Margin="0,0,0,16" Tag="CHOOSE DEMO FOLDER" />
-            <TextBlock Text="UPDATE CHANNEL" Foreground="{StaticResource Orange}" Margin="0,0,0,7" Tag="UPDATE CHANNEL" />
-            <TextBox x:Name="FeedInput" ToolTip="HTTPS URL of a published channel.json, or a local channel.json file." />
             <CheckBox x:Name="AutoCheckBox" Content="Check for updates when the launcher opens" Foreground="#E8EAED" Margin="0,12,0,12" Tag="Check for updates when the launcher opens" />
             <TextBlock Text="DISCORD" Tag="DISCORD" Foreground="{StaticResource Orange}" Margin="0,8,0,8"/>
             <CheckBox x:Name="DiscordPresenceCheck" Content="Discord Rich Presence" Tag="Discord Rich Presence" Foreground="#E8EAED" Margin="0,0,0,8"/>

@@ -10,6 +10,12 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.publish.outputs.release_id }}
+      tag: ${{ steps.publish.outputs.tag }}
+      previous_tag: ${{ steps.publish.outputs.previous_tag }}
+      version: ${{ steps.publish.outputs.version }}
+      launcher_hash: ${{ steps.publish.outputs.launcher_hash }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
@@ -74,28 +80,100 @@ jobs:
             gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json
           fi
           gh api "$releases/latest" | jq -e --arg tag "$tag" '.tag_name == $tag' >/dev/null
-          jq -r --arg tag "$tag" '.[] | select(.tag_name != $tag and (.tag_name | startswith("test-"))) | .id' releases.json > old-releases.txt
-          while IFS= read -r old_id; do
-            gh api --method DELETE "$releases/$old_id"
-          done < old-releases.txt
-          gh api --paginate "$releases?per_page=100" | jq -se --arg tag "$tag" \
-            '[.[][] | select(.tag_name | startswith("test-")) | .tag_name] == [$tag]' >/dev/null
-          jq '{url: .html_url, tagName: .tag_name, assets: [.assets[] | {name, size, digest}]}' verified-release.json > release-receipt.json
-      - name: Record publication result
-        if: always()
+          previous_tag=$(jq -r --arg tag "$tag" '[.[] | select((.draft | not) and .tag_name != $tag and (.tag_name | startswith("test-")))] | first | .tag_name // ""' releases.json)
+          printf 'release_id=%s\ntag=%s\nprevious_tag=%s\nversion=%s\nlauncher_hash=%s\n' \
+            "$release_id" "$tag" "$previous_tag" "$version" "$launcher_hash" >> "$GITHUB_OUTPUT"
+      - name: Record publication failure
+        if: failure()
         shell: bash
-        env:
-          PUBLISH_RESULT: ${{ steps.publish.outcome }}
         run: |
           set -euo pipefail
-          [[ -f release-receipt.json ]] || echo '{}' > release-receipt.json
           diagnostic=""
-          if [[ "$PUBLISH_RESULT" != "success" && -f release-publish.log ]]; then
+          if [[ -f release-publish.log ]]; then
             diagnostic=$(tail -n 25 release-publish.log)
           fi
-          jq --arg sha "$GITHUB_SHA" --arg result "$PUBLISH_RESULT" --arg run "$GITHUB_RUN_ID" --arg diagnostic "$diagnostic" \
-            '. + {commit: $sha, result: $result, run: $run, diagnostic: $diagnostic}' release-receipt.json > status.json
+          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg diagnostic "$diagnostic" \
+            '{commit: $sha, result: "failure", run: $run, diagnostic: $diagnostic}' > status.json
           blob=$(git hash-object -w status.json)
           tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
           receipt=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$tree" -m 'Record test release result')
           git push --force origin "$receipt:refs/heads/ts4-release-status"
+  test-update:
+    needs: publish
+    runs-on: windows-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      diagnostic: ${{ steps.test.outputs.diagnostic }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PREVIOUS_TAG: ${{ needs.publish.outputs.previous_tag }}
+      EXPECTED_VERSION: ${{ needs.publish.outputs.version }}
+      EXPECTED_LAUNCHER_HASH: ${{ needs.publish.outputs.launcher_hash }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update a Windows installation over HTTPS
+        id: test
+        shell: powershell
+        env:
+          TS4_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          try {
+              $name='TS4Launcher-GitHub.zip'
+              $bundle=Join-Path (Get-Location).Path $name
+              if ($env:PREVIOUS_TAG) {
+                  $previous=Join-Path $env:RUNNER_TEMP 'ts4-previous'
+                  gh release download $env:PREVIOUS_TAG --pattern $name --dir $previous
+                  if ($LASTEXITCODE) { throw 'Could not download the previous GitHub release.' }
+                  $bundle=Join-Path $previous $name
+              }
+              & scripts/Test-GitHubUpdate.ps1 -Bundle $bundle -ExpectedVersion $env:EXPECTED_VERSION -ExpectedLauncherHash $env:EXPECTED_LAUNCHER_HASH
+          } catch {
+              $diagnostic=$_.Exception.GetBaseException().Message -replace '[\r\n]+',' '
+              "diagnostic=$diagnostic" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+              throw
+          }
+  finalize:
+    needs: [publish, test-update]
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_ID: ${{ needs.publish.outputs.release_id }}
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+      TEST_RESULT: ${{ needs['test-update'].result }}
+      TEST_DIAGNOSTIC: ${{ needs['test-update'].outputs.diagnostic }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retire older releases and record the result
+        shell: bash
+        run: |
+          set -euo pipefail
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          result=failure
+          diagnostic="$TEST_DIAGNOSTIC"
+          if [[ "$TEST_RESULT" == "success" ]]; then
+            diagnostic="Could not retire the previous test release."
+            if gh api --paginate "$releases?per_page=100" | jq -sr --arg tag "$RELEASE_TAG" \
+              '.[][] | select(.tag_name != $tag and (.tag_name | startswith("test-"))) | .id' > old-releases.txt; then
+              while IFS= read -r old_id; do
+                if ! gh api --method DELETE "$releases/$old_id"; then break; fi
+              done < old-releases.txt
+              if gh api --paginate "$releases?per_page=100" | jq -se --arg tag "$RELEASE_TAG" \
+                '[.[][] | select(.tag_name | startswith("test-")) | .tag_name] == [$tag]' >/dev/null; then
+                result=success
+                diagnostic=""
+              fi
+            fi
+          fi
+          gh api "$releases/$RELEASE_ID" | jq --arg sha "$GITHUB_SHA" --arg result "$result" --arg run "$GITHUB_RUN_ID" \
+            --arg diagnostic "$diagnostic" --arg tested "$TEST_RESULT" \
+            '{url: .html_url, tagName: .tag_name, assets: [.assets[] | {name, size, digest}], commit: $sha, result: $result, run: $run, diagnostic: $diagnostic, windowsUpdate: $tested}' > status.json
+          blob=$(git hash-object -w status.json)
+          tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
+          receipt=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$tree" -m 'Record test release result')
+          git push --force origin "$receipt:refs/heads/ts4-release-status"
+          [[ "$result" == "success" ]]

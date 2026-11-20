@@ -40,7 +40,6 @@ namespace TS4Launcher
             core = value;
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("MainWindow.xaml"))
                 window = (Window)XamlReader.Load(stream);
-            Element<TextBox>("FeedInput").Text = core.Config.UpdateFeed;
             Element<TextBox>("PlayerNameInput").Text = core.Config.PlayerName ?? "player 1";
             Element<CheckBox>("AutoCheckBox").IsChecked = core.Config.AutoCheck;
             SetImage("CourtyardImage", "courtyard.png");
@@ -133,7 +132,6 @@ namespace TS4Launcher
             window.Language = XmlLanguage.GetLanguage(core.Config.Language);
             TranslateTree(window);
             foreach (var label in labels.ToArray()) Label(label.Key, label.Value);
-            Element<TextBox>("FeedInput").ToolTip = T("HTTPS URL of a published channel.json, or a local channel.json file.");
             Element<Button>("PlayButton").Content = T(playing ? "RUNNING" : "PLAY");
             SetUpdateButton();
         }
@@ -165,17 +163,18 @@ namespace TS4Launcher
 
         internal static void VerifySettingsUI(LauncherCore core)
         {
-            string originalFeed = core.Config.UpdateFeed, originalLanguage = core.Config.Language;
+            string originalLanguage = core.Config.Language;
             string originalName = core.Config.PlayerName;
             bool originalAuto = core.Config.AutoCheck, originalDiscord = core.Config.DiscordRichPresence;
             var app = new LauncherApp(core);
             try {
                 app.Page("Settings");
-                app.Element<TextBox>("FeedInput").Text = "https://example.invalid/channel.json";
+                if (app.window.FindName("FeedInput") != null)
+                    throw new Exception("The update channel field is still visible in Settings.");
                 app.Element<TextBox>("PlayerNameInput").Text = "  José  ";
                 app.Element<CheckBox>("AutoCheckBox").IsChecked = false;
                 app.Refresh();
-                if (app.Element<TextBox>("FeedInput").Text != "https://example.invalid/channel.json" ||
+                if (app.Element<TextBox>("PlayerNameInput").Text != "  José  " ||
                     app.Element<CheckBox>("AutoCheckBox").IsChecked != false)
                     throw new Exception("A launcher refresh discarded the settings before Save could persist them.");
                 app.Element<CheckBox>("DiscordPresenceCheck").IsChecked = true;
@@ -183,15 +182,14 @@ namespace TS4Launcher
                 app.Refresh();
                 app.Element<Button>("SaveSettingsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var saved = new LauncherCore(core.Root);
-                if (saved.Config.UpdateFeed != "https://example.invalid/channel.json" || saved.Config.AutoCheck ||
+                if (saved.Config.AutoCheck ||
                     saved.Config.Language != "fr" || !saved.Config.DiscordRichPresence || saved.Config.PlayerName != "José")
                     throw new Exception("Save Settings did not persist all visible preferences.");
                 if (app.Element<TextBlock>("SettingsStatus").Text != Localization.Text("fr", "Settings saved."))
                     throw new Exception("Save Settings did not confirm success in the selected language.");
                 var reopened = new LauncherApp(saved);
                 try {
-                    if (reopened.Element<TextBox>("FeedInput").Text != "https://example.invalid/channel.json" ||
-                        reopened.Element<TextBox>("PlayerNameInput").Text != "José" ||
+                    if (reopened.Element<TextBox>("PlayerNameInput").Text != "José" ||
                         reopened.Element<CheckBox>("AutoCheckBox").IsChecked != false ||
                         reopened.Element<CheckBox>("DiscordPresenceCheck").IsChecked != true)
                         throw new Exception("Preferences did not reload when reopening the launcher.");
@@ -203,17 +201,14 @@ namespace TS4Launcher
                 app.Element<Button>("SaveSettingsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 if (!new LauncherCore(core.Root).Config.AutoCheck) throw new Exception("Settings were not saved during gameplay.");
                 app.playing = false;
-                app.Element<TextBox>("FeedInput").Text = "local-feed.json";
+                app.Element<TextBox>("PlayerNameInput").Text = "Draft Name";
                 app.busy = true; app.Refresh();
                 if (app.Element<Button>("SaveSettingsButton").IsEnabled) throw new Exception("Save was allowed during an update operation.");
                 app.busy = false; app.Refresh();
-                if (app.Element<TextBox>("FeedInput").Text != "local-feed.json") throw new Exception("Background operation discarded draft settings.");
-                app.Element<Button>("SaveSettingsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
-                if (new LauncherCore(core.Root).Config.UpdateFeed != Path.Combine(core.Root, "local-feed.json"))
-                    throw new Exception("A relative update channel did not resolve beside the launcher.");
+                if (app.Element<TextBox>("PlayerNameInput").Text != "Draft Name") throw new Exception("Background operation discarded draft settings.");
             } finally {
                 app.playing = false; app.window.Close();
-                core.SavePreferences(originalFeed, originalAuto, originalLanguage, originalDiscord, originalName);
+                core.SavePreferences(originalAuto, originalLanguage, originalDiscord, originalName);
             }
         }
 
@@ -309,14 +304,11 @@ namespace TS4Launcher
             try {
                 bool previousDiscord = core.Config.DiscordRichPresence;
                 int language = Element<ComboBox>("LanguageSelector").SelectedIndex;
-                core.SavePreferences(Element<TextBox>("FeedInput").Text,
-                    Element<CheckBox>("AutoCheckBox").IsChecked == true,
+                core.SavePreferences(Element<CheckBox>("AutoCheckBox").IsChecked == true,
                     language < 0 ? core.Config.Language : Localization.Codes[language],
                     Element<CheckBox>("DiscordPresenceCheck").IsChecked == true,
                     Element<TextBox>("PlayerNameInput").Text);
-                Element<TextBox>("FeedInput").Text = core.Config.UpdateFeed;
                 Element<TextBox>("PlayerNameInput").Text = core.Config.PlayerName;
-                available = null;
                 if (previousDiscord != core.Config.DiscordRichPresence) RefreshDiscord();
                 ApplyLanguage();
                 UpdateLabel();
@@ -379,6 +371,7 @@ namespace TS4Launcher
             if (busy || playing) return;
             busy = true;
             Refresh();
+            Label("UpdateStatus", "Checking for updates…");
             string stagedLauncher = null;
             try {
                 await Task.Run(delegate {
@@ -412,7 +405,7 @@ namespace TS4Launcher
 
         private void UpdateLabel()
         {
-            if (available == null) Label("UpdateStatus", "Choose an update channel in Settings.");
+            if (available == null) Label("UpdateStatus", "Updates not checked yet.");
             else if (core.SameBuild(available, core.Installed())) Label("UpdateStatus", "Up to date.");
             else Label("UpdateStatus", "Available  " + available.Version);
             SetUpdateButton();
@@ -427,6 +420,7 @@ namespace TS4Launcher
         private async Task Update()
         {
             string stagedLauncher = null;
+            Label("UpdateStatus", "Checking for updates…");
             if (await Run(delegate {
                 stagedLauncher = ApplyAvailableUpdate(false);
             }, "Installed build verified.") && stagedLauncher != null && !closed) {
