@@ -6,12 +6,14 @@
     [Parameter(Mandatory=$true)][string]$StateRoot,
     [switch]$Isolated,
     [switch]$TestReturnToMenu,
+    [switch]$TestRestartMatch,
     [ValidateRange(0,30)][int]$MenuWaitSeconds=0,
     [switch]$ValidateOnly
 )
 
 $ErrorActionPreference='Stop'
 if ($TestReturnToMenu -and !$Isolated) { throw 'La prueba de vuelta al menú requiere -Isolated.' }
+if ($TestRestartMatch -and (!$Isolated -or $TestReturnToMenu)) { throw 'Restart validation requires -Isolated and cannot be combined with -TestReturnToMenu.' }
 $env:PSModulePath="$PSHOME\Modules;$env:PSModulePath"
 $seconds=if ($Isolated) {95} else {$null}
 $elf=[IO.Path]::GetFullPath($Elf)
@@ -112,7 +114,7 @@ if (New-Item -ItemType Directory -Path $shaderCache -Force -ErrorAction Silently
 }
 $env:TS4_TEST_MAX_SECONDS=if ($Isolated) {[string]$seconds} else {$null}
 $env:TS4_MENU_AUTOSTART=if ($Isolated) {[string](250+1000*$MenuWaitSeconds)} else {$null}
-$env:TS4_MENU_TRACE=if ($Isolated -and $TestReturnToMenu) {'1'} else {$null}
+$env:TS4_MENU_TRACE=if ($Isolated -and ($TestReturnToMenu -or $TestRestartMatch)) {'1'} else {$null}
 $env:TS4_TEST_ORDERED_BOOT='1'
 $env:TS4_AUDIO_EXPLICIT_NOTIFY='1'
 $env:TS4_AUDIO_REPAIR_GAPS='1'
@@ -149,7 +151,7 @@ if ($StressTrace) {
 }
 $started=Get-Date
 $clock=[Diagnostics.Stopwatch]::StartNew()
-Write-Host "TS4 en Radeon RX 5500 XT a 1280x720. Enter abre la pausa y Esc cierra el juego."
+Write-Host 'TimeSplitters 4 (Direct3D 12). Enter pauses and Escape exits.'
 if ($Isolated) { Write-Host "Prueba aislada con límite de $seconds segundos." }
 $launch=@{
     FilePath=$exe
@@ -201,6 +203,15 @@ try {
         $returnTestFlips=335,380,425,470,515
         $returnTestButtons='0x0008 6','0x0040 6','0x4000 6','0x0010 6','0x4000 6'
     }
+    if ($Isolated -and $TestRestartMatch) {
+        $env:PAD_STICK=$null
+        $env:PAD_SCRIPT=$null
+        $env:PAD_FILE=Join-Path $stateRoot 'restart-match-pad.txt'
+        [IO.File]::WriteAllText($env:PAD_FILE,'')
+        $restartTestStep=0
+        $restartTestFlips=335,380,425,470,515,560,605,650
+        $restartTestButtons='0x0008 6','0x0040 6','0x0040 6','0x0040 6','0x0040 6','0x4000 6','0x0010 6','0x4000 6'
+    }
     $p=Start-Process @launch
     $null=$p.Handle
     while (!$p.WaitForExit(500)) {
@@ -220,10 +231,10 @@ try {
         if (!$device) {
             $device=Get-Content -LiteralPath $stdout -TotalCount 80 |
                 Where-Object {$_ -match '\[D3D12\] device \(.*software=[01]'} | Select-Object -First 1
-            if ($device -and $device -notmatch 'RX 5500 XT.*software=0') { throw 'Adaptador inesperado.' }
+            if ($device -and $device -notmatch '\bsoftware=0\b') { throw 'A hardware Direct3D 12 adapter is required.' }
         }
         $elapsed=$clock.Elapsed.TotalSeconds
-        if (!$device -and $elapsed-$bootAt -ge 12) { throw 'No se verificó la RX 5500 XT.' }
+        if (!$device -and $elapsed-$bootAt -ge 12) { throw 'No compatible Direct3D 12 adapter was detected.' }
         if (![Console]::IsInputRedirected -and [Console]::KeyAvailable -and
             [Console]::ReadKey($true).Key -eq [ConsoleKey]::Q) { $end='prueba detenida con Q'; break }
         $currentFlip=$heartbeatView.ReadUInt32(0)
@@ -242,11 +253,16 @@ try {
             [IO.File]::WriteAllText($env:PAD_FILE,$returnTestButtons[$returnTestStep])
             $returnTestStep++
         }
+        if ($Isolated -and $TestRestartMatch -and $restartTestStep -lt $restartTestFlips.Count -and
+            $currentFlip -ge $restartTestFlips[$restartTestStep]) {
+            [IO.File]::WriteAllText($env:PAD_FILE,$restartTestButtons[$restartTestStep])
+            $restartTestStep++
+        }
         $stallLimit=if ($lastFlip -ge 100) {8} else {16}
         if ($elapsed-$lastProgress -ge $stallLimit) { $end="$stallLimit s sin fotogramas nuevos"; break }
         if ($Isolated -and $elapsed -ge $seconds) { $end='límite de la prueba'; break }
     }
-    $verifiedDevice=$verifiedDevice -or [bool]($device -match 'RX 5500 XT.*software=0')
+    $verifiedDevice=$verifiedDevice -or [bool]($device -match '\bsoftware=0\b')
     if (!$p.HasExited) { break }
     $lastFlip=[Math]::Max([long]$lastFlip,[long]$heartbeatView.ReadUInt32(0))
     $returned=$p.ExitCode -eq 75
@@ -272,7 +288,7 @@ if ($p.ExitCode -eq 86) { $end='cierre de protección' }
 $result=[pscustomobject]@{
     Fin=$end
     Codigo=$p.ExitCode
-    Radeon=$verifiedDevice
+    HardwareD3D12=$verifiedDevice
     RegresosAlMenu=$menuReturns
     Sesiones=$sessions
     AudioActivado=(!$Isolated)

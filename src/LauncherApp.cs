@@ -382,10 +382,7 @@ namespace TS4Launcher
             string stagedLauncher = null;
             try {
                 await Task.Run(delegate {
-                    available = core.ReadChannel();
-                    if ((available.GitHubAssets != null || !core.Feed.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) &&
-                        !core.SameBuild(available, core.Installed())) core.Install(available, Status);
-                    stagedLauncher = LauncherUpdate.Stage(core, available);
+                    stagedLauncher = ApplyAvailableUpdate(true);
                 });
                 if (!closed && stagedLauncher != null) {
                     LauncherUpdate.Restart(stagedLauncher, available);
@@ -396,6 +393,21 @@ namespace TS4Launcher
                 Label("OperationStatus", error.Message);
             } finally { busy = false; if (!closed) Refresh(); }
             UpdateLabel();
+        }
+
+        private string ApplyAvailableUpdate(bool automatic)
+        {
+            available = core.ReadChannel();
+            bool updateRuntime = (!automatic || available.GitHubAssets != null ||
+                !core.Feed.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) && !core.SameBuild(available, core.Installed());
+            bool updateLauncher = LauncherUpdate.Needed(available);
+            if (available.GitHubBundle != null && (updateRuntime || updateLauncher)) Status("Downloading update…");
+            using (var archive = updateRuntime || updateLauncher ? core.OpenUpdateBundle(available) : null)
+            {
+                if (updateRuntime) core.Install(available, Status, archive);
+                if (!automatic) core.VerifyRuntime();
+                return updateLauncher ? LauncherUpdate.Stage(core, available, archive) : null;
+            }
         }
 
         private void UpdateLabel()
@@ -416,10 +428,7 @@ namespace TS4Launcher
         {
             string stagedLauncher = null;
             if (await Run(delegate {
-                available = core.ReadChannel();
-                if (!core.SameBuild(available, core.Installed())) core.Install(available, Status);
-                core.VerifyRuntime();
-                stagedLauncher = LauncherUpdate.Stage(core, available);
+                stagedLauncher = ApplyAvailableUpdate(false);
             }, "Installed build verified.") && stagedLauncher != null && !closed) {
                 try {
                     LauncherUpdate.Restart(stagedLauncher, available);

@@ -6,7 +6,9 @@ The launcher imports and verifies your own copy of the `TEST01236` demo, prepare
 
 ## Project status
 
-The project is in private testing. A stable 30 FPS is the current performance target, and frame rates still vary by scene. The current test runtime checks for an **AMD Radeon RX 5500 XT**. Testers with access to the repository can download `TS4Launcher-GitHub.zip` from the [latest release](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/latest).
+[Download TS4 for Windows (ZIP)](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/latest/download/TS4Launcher-GitHub.zip)
+
+The ZIP includes the launcher and runtime. The project is in private testing and requires Windows x64 and a hardware adapter that can create a Direct3D 12 device. A stable 30 FPS is the current target, and performance varies by GPU and scene.
 
 ## Getting started
 
@@ -89,7 +91,7 @@ If you maintain a compiled runtime, update `assets/release-notes.json` in all fi
 | `dist/TS4Runtime-<version>.zip` | Game runtime, libraries, startup script, and notices. |
 | `dist/runtime/` | Downloadable runtime files and their `channel.json` manifest. |
 
-Developer builds use `local/channel.json` by default. The GitHub package checks for a new runtime and launcher on startup when automatic updates are enabled. The launcher checks file sizes and SHA-256 hashes before activating a build. If verification fails, it keeps the previous installation. A verified launcher update restarts the launcher to finish applying it.
+Developer builds use `local/channel.json` by default. With automatic updates enabled, the launcher checks for new versions on startup and downloads the release ZIP once when an update is available. It verifies the ZIP and the required files by size and SHA-256. A verified launcher update restarts the launcher to finish applying it. If you installed the older launcher that used separate release files, download and extract the new ZIP into your launcher folder once to migrate. Keep the existing `local` folder to retain your settings and imported paths.
 
 While the repository is private, each tester needs their own GitHub access. For automatic downloads, provide that tester's GitHub token with repository contents read access through the Windows user environment variable `TS4_GITHUB_TOKEN`. The launcher sends it only to the API for this repository. A tester without a token can still use the bundled build and download a newer ZIP from the Releases page after signing in.
 

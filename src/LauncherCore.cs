@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Linq;
 using System.Reflection;
 using System.Net;
@@ -61,6 +62,8 @@ namespace TS4Launcher
         public ReleaseFile Launcher;
         [ScriptIgnore]
         public Dictionary<string, string> GitHubAssets;
+        [ScriptIgnore]
+        public ReleaseFile GitHubBundle;
     }
 
     public sealed class LauncherCore
@@ -75,8 +78,17 @@ namespace TS4Launcher
             return File.Exists(System.IO.Path.Combine(Root, "github-channel.txt"))
                 ? GitHubFeed : System.IO.Path.Combine(Root, "local", "channel.json");
         } }
-        private string RuntimeFolder { get { return String.IsNullOrWhiteSpace(Config.InstalledFolder)
-            ? System.IO.Path.Combine(Root, "runtime") : Config.InstalledFolder; } }
+        private string RuntimeFolder { get {
+            var bundled = System.IO.Path.Combine(Root, "runtime");
+            var installed = Config.InstalledFolder;
+            if (String.IsNullOrWhiteSpace(installed)) return bundled;
+            var bundledManifest = System.IO.Path.Combine(bundled, "release.json");
+            if (!File.Exists(bundledManifest)) return installed;
+            var installedManifest = System.IO.Path.Combine(installed, "release.json");
+            if (!File.Exists(installedManifest)) return bundled;
+            return StringComparer.Ordinal.Compare(ReadJson<Release>(bundledManifest).Version,
+                ReadJson<Release>(installedManifest).Version) > 0 ? bundled : installed;
+        } }
         private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 1024 * 1024 };
         private static readonly string[] RuntimeFiles = {
             "MyGameRecomp.exe", "libc++.dll", "libunwind.dll", "Start-TS4.ps1"
@@ -424,8 +436,20 @@ namespace TS4Launcher
             return release;
         }
 
-        private sealed class GitHubAsset { public string name { get; set; } public long id { get; set; } }
-        private sealed class GitHubRelease { public GitHubAsset[] assets { get; set; } }
+        private const string BundleName = "TS4Launcher-GitHub.zip";
+        private const string BundleMetadata = "<!-- ts4-channel:";
+        private sealed class GitHubAsset
+        {
+            public string name { get; set; }
+            public long id { get; set; }
+            public long size { get; set; }
+            public string digest { get; set; }
+        }
+        private sealed class GitHubRelease
+        {
+            public GitHubAsset[] assets { get; set; }
+            public string body { get; set; }
+        }
 
         private string ReadGitHubJson(string url, bool asset)
         {
@@ -438,11 +462,30 @@ namespace TS4Launcher
 
         private Release ReadGitHubChannel()
         {
-            var assets = json.Deserialize<GitHubRelease>(ReadGitHubJson(GitHubFeed, false)).assets;
+            var github = json.Deserialize<GitHubRelease>(ReadGitHubJson(GitHubFeed, false));
+            var assets = github.assets;
             if (assets == null) throw new InvalidDataException("The GitHub release has no downloadable files.");
             string assetRoot = GitHubFeed.Substring(0, GitHubFeed.LastIndexOf('/') + 1) + "assets/";
             var urls = assets.Where(a => a.id > 0 && !String.IsNullOrEmpty(a.name))
                 .ToDictionary(a => a.name, a => assetRoot + a.id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
+            var body = github.body ?? "";
+            int start = body.LastIndexOf(BundleMetadata, StringComparison.Ordinal);
+            if (start >= 0)
+            {
+                start += BundleMetadata.Length;
+                int end = body.IndexOf("-->", start, StringComparison.Ordinal);
+                var zip = assets.SingleOrDefault(a => a.name == BundleName && a.id > 0);
+                if (end < 0 || zip == null || zip.digest == null || !zip.digest.StartsWith("sha256:", StringComparison.Ordinal))
+                    throw new InvalidDataException("The GitHub release has incomplete update metadata.");
+                var bundledRelease = json.Deserialize<Release>(Encoding.UTF8.GetString(Convert.FromBase64String(body.Substring(start, end - start))));
+                ValidateRelease(bundledRelease);
+                if (bundledRelease.Launcher == null || bundledRelease.Files.Any(f => f.Path != f.Name))
+                    throw new InvalidDataException("Unexpected files in the update bundle.");
+                bundledRelease.GitHubBundle = new ReleaseFile { Name = BundleName, Path = urls[BundleName], Size = zip.size, Sha256 = zip.digest.Substring(7) };
+                ValidateReleaseFile(bundledRelease.GitHubBundle);
+                bundledRelease.GitHubAssets = urls;
+                return bundledRelease;
+            }
             string manifest;
             if (!urls.TryGetValue("channel.json", out manifest)) throw new InvalidDataException("The GitHub release has no update manifest.");
             var release = json.Deserialize<Release>(ReadGitHubJson(manifest, true));
@@ -454,12 +497,39 @@ namespace TS4Launcher
             return release;
         }
 
-        internal void DownloadLauncher(Release release, string destination)
+        internal ZipArchive OpenUpdateBundle(Release release)
+        {
+            if (release.GitHubBundle == null) return null;
+            var file = release.GitHubBundle;
+            var archive = new FileStream(System.IO.Path.Combine(State, Guid.NewGuid().ToString("N") + ".zip"),
+                FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 65536, FileOptions.DeleteOnClose);
+            try
+            {
+                using (var input = OpenHttps(file.Path, true, true)) CopyBounded(input, archive, file.Size);
+                archive.Position = 0;
+                using (var sha = SHA256.Create())
+                    if (archive.Length != file.Size || !String.Equals(BitConverter.ToString(sha.ComputeHash(archive)).Replace("-", ""),
+                        file.Sha256, StringComparison.OrdinalIgnoreCase)) throw new InvalidDataException("Update ZIP verification failed.");
+                archive.Position = 0;
+                return new ZipArchive(archive, ZipArchiveMode.Read);
+            }
+            catch { archive.Dispose(); throw; }
+        }
+
+        private static Stream OpenBundledFile(ZipArchive archive, string path, long size)
+        {
+            var entry = archive.Entries.SingleOrDefault(e => e.FullName.Replace('\\', '/') == path);
+            if (entry == null || entry.Length != size) throw new InvalidDataException("Invalid update file: " + path);
+            return entry.Open();
+        }
+
+        internal void DownloadLauncher(Release release, string destination, ZipArchive archive)
         {
             if (release.GitHubAssets == null || release.Launcher == null)
                 throw new InvalidDataException("No GitHub launcher update is available.");
             using (var output = File.Create(destination))
-            using (var input = OpenHttps(release.GitHubAssets[release.Launcher.Name], true, true))
+            using (var input = archive == null ? OpenHttps(release.GitHubAssets[release.Launcher.Name], true, true)
+                : OpenBundledFile(archive, release.Launcher.Name, release.Launcher.Size))
                 CopyBounded(input, output, release.Launcher.Size);
             CheckFile(destination, release.Launcher.Size, release.Launcher.Sha256, true);
         }
@@ -486,6 +556,11 @@ namespace TS4Launcher
 
         public void Install(Release release, Action<string> status)
         {
+            using (var archive = OpenUpdateBundle(release)) Install(release, status, archive);
+        }
+
+        internal void Install(Release release, Action<string> status, ZipArchive archive)
+        {
             ValidateRelease(release);
             var installedRoot = System.IO.Path.Combine(Root, "local", "installed");
             Directory.CreateDirectory(installedRoot);
@@ -499,7 +574,12 @@ namespace TS4Launcher
                     var destination = System.IO.Path.Combine(stage, file.Name);
                     using (var output = File.Create(destination))
                     {
-                        if (release.GitHubAssets != null)
+                        if (archive != null)
+                        {
+                            using (var input = OpenBundledFile(archive, "runtime/" + file.Name, file.Size))
+                                CopyBounded(input, output, file.Size);
+                        }
+                        else if (release.GitHubAssets != null)
                         {
                             using (var input = OpenHttps(release.GitHubAssets[file.Name], true, true))
                                 CopyBounded(input, output, file.Size);

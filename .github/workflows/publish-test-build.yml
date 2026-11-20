@@ -33,12 +33,18 @@ jobs:
           done
           sha=$(jq -er '.Launcher.Sha256' channel.json)
           echo "$sha  payload/TimeSplitters4-Launcher.exe" | sha256sum -c -
-          jq -r '.Notes, "", "Extract TS4Launcher-GitHub.zip and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. This test build targets the Radeon RX 5500 XT."' channel.json > release-notes.md
+          {
+            jq -r '.Notes' channel.json
+            printf '\n[Download TS4 for Windows (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
+            printf 'Extract the ZIP and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. Requires compatible Direct3D 12 hardware.\n\n'
+            printf '<!-- ts4-channel:%s-->\n' "$(base64 -w0 channel.json)"
+          } > release-notes.md
           releases="repos/$GITHUB_REPOSITORY/releases"
           echo "Listing releases for $GITHUB_REPOSITORY"
           gh api --paginate "$releases?per_page=100" | jq -s 'add // []' > releases.json
           jq --arg tag "$tag" 'map(select(.tag_name == $tag)) | first' releases.json > release.json
-          assets=(TS4Launcher-GitHub.zip channel.json payload/TimeSplitters4-Launcher.exe payload/runtime/MyGameRecomp.exe payload/runtime/Start-TS4.ps1 payload/runtime/libc++.dll payload/runtime/libunwind.dll)
+          file=TS4Launcher-GitHub.zip
+          hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
           if jq -e '. == null' release.json >/dev/null; then
             echo "Creating draft $tag"
             gh api --method POST "$releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
@@ -47,30 +53,22 @@ jobs:
           release_id=$(jq -er '.id' release.json)
           if jq -e '.draft' release.json >/dev/null; then
             upload_url=$(jq -er '.upload_url | split("{")[0]' release.json)
-            for file in "${assets[@]}"; do
-              name=$(basename "$file")
-              hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
-              if jq -e --arg name "$name" --arg hash "$hash" \
-                '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' release.json >/dev/null; then
-                continue
-              fi
-              asset_id=$(jq -r --arg name "$name" '.assets[] | select(.name == $name) | .id' release.json)
+            if ! jq -e --arg name "$file" --arg hash "$hash" \
+              '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' release.json >/dev/null; then
+              asset_id=$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .id' release.json)
               if [[ -n "$asset_id" ]]; then
                 gh api --method DELETE "$releases/assets/$asset_id"
               fi
-              echo "Uploading $name"
+              echo "Uploading $file"
               curl --fail-with-body --silent --show-error --output upload-response.json \
                 -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
-                --data-binary "@$file" "$upload_url?name=$name"
-            done
+                --data-binary "@$file" "$upload_url?name=$file"
+            fi
           fi
           echo "Checking uploaded assets for $tag"
           gh api "$releases/$release_id" > verified-release.json
-          for file in "${assets[@]}"; do
-            hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
-            jq -e --arg name "$(basename "$file")" --arg hash "$hash" \
-              '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
-          done
+          jq -e --arg name "$file" --arg hash "$hash" \
+            '(.assets | length == 1) and (.assets[0] | .name == $name and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
           if jq -e '.draft' verified-release.json >/dev/null; then
             echo "Publishing $tag"
             gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json

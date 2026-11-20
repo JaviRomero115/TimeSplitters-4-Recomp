@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.IO.Compression;
 using System.Reflection;
 
 namespace TS4Launcher
@@ -9,16 +10,19 @@ namespace TS4Launcher
     {
         internal const string Name = "TimeSplitters4-Launcher.exe";
 
-        internal static string Stage(LauncherCore core, Release release)
+        internal static bool Needed(Release release)
         {
-            if (release.GitHubAssets == null || release.Launcher == null ||
-                String.Equals(LauncherCore.Hash(Assembly.GetExecutingAssembly().Location),
-                    release.Launcher.Sha256, StringComparison.OrdinalIgnoreCase)) return null;
+            return release.GitHubAssets != null && release.Launcher != null &&
+                !String.Equals(LauncherCore.Hash(Assembly.GetExecutingAssembly().Location),
+                    release.Launcher.Sha256, StringComparison.OrdinalIgnoreCase);
+        }
 
+        internal static string Stage(LauncherCore core, Release release, ZipArchive archive)
+        {
             string folder = Path.Combine(core.Root, "local", "launcher-update-" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(folder);
             string executable = Path.Combine(folder, Name);
-            try { core.DownloadLauncher(release, executable); }
+            try { core.DownloadLauncher(release, executable, archive); }
             catch { if (File.Exists(executable)) File.Delete(executable); Directory.Delete(folder); throw; }
             return executable;
         }

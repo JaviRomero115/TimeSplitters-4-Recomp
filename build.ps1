@@ -10,7 +10,7 @@ $arguments=@(
     ('/out:'+(Join-Path $OutputDirectory 'TimeSplitters4-Launcher.exe')),
     ('/win32icon:'+(Join-Path $PSScriptRoot 'assets/launcher.ico')),
     ('/win32manifest:'+(Join-Path $PSScriptRoot 'src/app.manifest')),
-    '/reference:System.dll','/reference:System.Core.dll','/reference:System.Web.Extensions.dll',
+    '/reference:System.dll','/reference:System.Core.dll','/reference:System.Web.Extensions.dll','/reference:System.IO.Compression.dll',
     '/reference:System.Windows.Forms.dll','/reference:Microsoft.CSharp.dll',
     ('/reference:'+(Join-Path $wpf 'PresentationCore.dll')),
     ('/reference:'+(Join-Path $wpf 'PresentationFramework.dll')),
