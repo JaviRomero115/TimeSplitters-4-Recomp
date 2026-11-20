@@ -19,7 +19,8 @@ if ($menu.ExitCode -ne 0) { throw "The packaged native runtime could not start (
 Add-Type -AssemblyName System.IO.Compression
 $assembly=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($launcher))
 $coreType=$assembly.GetType('TS4Launcher.LauncherCore', $true)
-$core=[Activator]::CreateInstance($coreType,[object[]]@($fixture))
+$constructor=$coreType.GetConstructor([type[]]@([string]))
+$core=$constructor.Invoke([object[]]@([string]$fixture))
 $previous=$core.Installed().Version
 $release=$core.ReadChannel()
 if ($release.Version -ne $ExpectedVersion -or $release.Launcher.Sha256 -ne $ExpectedLauncherHash) {
@@ -27,16 +28,16 @@ if ($release.Version -ne $ExpectedVersion -or $release.Launcher.Sha256 -ne $Expe
 }
 
 $flags=[Reflection.BindingFlags]'Instance,NonPublic'
-$archive=$coreType.GetMethod('OpenUpdateBundle',$flags).Invoke($core,@($release))
+$archive=$coreType.GetMethod('OpenUpdateBundle',$flags).Invoke($core,[object[]]@($release))
 try {
     if (!$archive) { throw 'The launcher did not download the release ZIP.' }
     $status=[Action[string]]{ param([string]$message) }
-    $coreType.GetMethod('Install',$flags).Invoke($core,@($release,$status,$archive))
+    $coreType.GetMethod('Install',$flags).Invoke($core,[object[]]@($release,$status,$archive))
     $core.VerifyRuntime()
     if ($core.Installed().Version -ne $ExpectedVersion) { throw 'The installed runtime did not advance to the published build.' }
     $stage=$assembly.GetType('TS4Launcher.LauncherUpdate',$true).GetMethod('Stage',
         [Reflection.BindingFlags]'Static,NonPublic')
-    $updatedExe=$stage.Invoke($null,@($core,$release,$archive))
+    $updatedExe=$stage.Invoke($null,[object[]]@($core,$release,$archive))
     if ((Get-FileHash -LiteralPath $updatedExe).Hash -ne $ExpectedLauncherHash) { throw 'Launcher update hash mismatch.' }
 } finally {
     if ($archive) { $archive.Dispose() }
