@@ -102,7 +102,7 @@ Include the game build, Windows version, GPU, and steps to reproduce the problem
 ## Contributors
 
 - **JaviRomero115** — Project maintainer and playtesting.
-- **Codex (OpenAI)** — AI assistance with launcher development, testing, and documentation.
+- **codex** — AI assistance with launcher development, testing, and documentation.
 - **DevilDwarf** — Double-barrel shotgun [MeleeFix](licenses/MeleeFix.txt).
 
 The runtime uses [ps3recomp](licenses/ps3recomp-MIT.txt) and [LLVM libraries](licenses/LLVM.txt). The firmware reader's format references are listed in [Firmware-formats.txt](licenses/Firmware-formats.txt).
