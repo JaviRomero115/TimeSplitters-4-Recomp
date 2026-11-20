@@ -11,7 +11,7 @@ Expand-Archive -LiteralPath $Bundle -DestinationPath $fixture
 $launcher=Join-Path $fixture 'TimeSplitters4-Launcher.exe'
 $initialHash=(Get-FileHash -LiteralPath $launcher).Hash
 $native=Join-Path $fixture 'runtime/MyGameRecomp.exe'
-$env:TS4_CONTROLS_INI=Join-Path $fixture 'test-controls.ini'
+$env:TS4_CONTROLS_INI=Join-Path $fixture 'previous-controls.ini'
 $menu=Start-Process -FilePath $native -ArgumentList '--menu-self-test' -WindowStyle Hidden -PassThru
 if (!$menu.WaitForExit(15000)) { $menu.Kill(); throw 'The packaged native runtime timed out.' }
 if ($menu.ExitCode -ne 0) { throw "The packaged native runtime could not start ($($menu.ExitCode))." }
@@ -61,6 +61,7 @@ if ($initialHash -ne $ExpectedLauncherHash) {
 
 $installed=Get-Content -LiteralPath (Join-Path $fixture 'local/user/launcher.json') -Raw | ConvertFrom-Json
 $native=Join-Path $installed.InstalledFolder 'MyGameRecomp.exe'
+$env:TS4_CONTROLS_INI=Join-Path $fixture 'updated-controls.ini'
 $menu=Start-Process -FilePath $native -ArgumentList '--menu-self-test' -WindowStyle Hidden -PassThru
 if (!$menu.WaitForExit(15000)) { $menu.Kill(); throw 'The downloaded native runtime timed out.' }
 if ($menu.ExitCode -ne 0) { throw "The downloaded runtime could not start ($($menu.ExitCode))." }
