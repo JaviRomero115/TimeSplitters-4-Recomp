@@ -105,7 +105,10 @@ Include the game build, Windows version, GPU, and steps to reproduce the problem
 
 - **JaviRomero115** — Project maintainer and playtesting.
 - **codex** — AI assistance with launcher development, testing, and documentation.
-- **DevilDwarf** — Double-barrel shotgun [MeleeFix](licenses/MeleeFix.txt).
+
+## Third-party credits
+
+Thanks to **DevilDwarf**, author of the [MeleeFix](licenses/MeleeFix.txt) for the double-barrel shotgun. The launcher applies this external fix when importing the demo.
 
 The runtime uses [ps3recomp](licenses/ps3recomp-MIT.txt) and [LLVM libraries](licenses/LLVM.txt). The firmware reader's format references are listed in [Firmware-formats.txt](licenses/Firmware-formats.txt).
 
