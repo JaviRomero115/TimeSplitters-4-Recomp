@@ -35,7 +35,7 @@ TEST01236/
             └── fsys.pak.str
 ```
 
-The launcher verifies the files against the supported build, prepares the executable, and extracts the compatible audio module into its local data folder. Your original files stay intact. Import also applies DevilDwarf's MeleeFix for the double-barrel shotgun. The required files and hashes are listed in [requirements.json](requirements.json).
+The launcher verifies the files against the supported build, prepares the executable, and extracts the compatible audio module into its local data folder. Your original files stay intact. Import also applies DevilDwarf's MeleeFix for the shotgun. The required files and hashes are listed in [requirements.json](requirements.json).
 
 ## Game menus and controls
 
@@ -108,7 +108,7 @@ Include the game build, Windows version, GPU, and steps to reproduce the problem
 
 ## Third-party credits
 
-Thanks to **DevilDwarf**, author of the [MeleeFix](licenses/MeleeFix.txt) for the double-barrel shotgun. The launcher applies this external fix when importing the demo.
+Thanks to **DevilDwarf**, author of the [MeleeFix](licenses/MeleeFix.txt) for the shotgun. The launcher applies this external fix when importing the demo.
 
 The runtime uses [ps3recomp](licenses/ps3recomp-MIT.txt) and [LLVM libraries](licenses/LLVM.txt). The firmware reader's format references are listed in [Firmware-formats.txt](licenses/Firmware-formats.txt).
 
