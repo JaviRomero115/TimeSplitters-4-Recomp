@@ -1,0 +1,181 @@
+name: Publish TS4 test build
+on:
+  push:
+    branches: [ts4-release]
+permissions:
+  contents: write
+concurrency:
+  group: ts4-test-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    outputs:
+      release_id: ${{ steps.publish.outputs.release_id }}
+      tag: ${{ steps.publish.outputs.tag }}
+      previous_tag: ${{ steps.publish.outputs.previous_tag }}
+      version: ${{ steps.publish.outputs.version }}
+      launcher_hash: ${{ steps.publish.outputs.launcher_hash }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and publish release
+        id: publish
+        shell: bash
+        run: |
+          set -euo pipefail
+          exec > >(tee release-publish.log) 2>&1
+          mkdir payload
+          unzip -q TS4Launcher-GitHub.zip -d payload
+          cp payload/runtime/release.json channel.json
+          version=$(jq -er '.Version | select(test("^[0-9.]+-[a-f0-9]+$"))' channel.json)
+          launcher_hash=$(jq -er '.Launcher.Sha256 | select(test("^[a-f0-9]{64}$"))' channel.json)
+          tag="test-$version-${launcher_hash:0:8}"
+          jq -e '([.Files[].Name] | sort) == ["SDL2-LICENSE.txt","SDL2.dll","Start-TS4.ps1","TimeSplitters4-Game.exe","libc++.dll","libunwind.dll"] and .Launcher.Name == "TimeSplitters4-Launcher.exe"' channel.json >/dev/null
+          for name in TimeSplitters4-Game.exe SDL2-LICENSE.txt SDL2.dll Start-TS4.ps1 libc++.dll libunwind.dll; do
+            sha=$(jq -er --arg name "$name" '.Files[] | select(.Name == $name) | .Sha256' channel.json)
+            echo "$sha  payload/runtime/$name" | sha256sum -c -
+          done
+          sha=$(jq -er '.Launcher.Sha256' channel.json)
+          echo "$sha  payload/TimeSplitters4-Launcher.exe" | sha256sum -c -
+          {
+            jq -r '.Notes' channel.json
+            printf '\n[Download TS4 for Windows (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
+            printf 'Extract the ZIP and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. Requires compatible Direct3D 12 hardware.\n\n'
+            jq -c '.Files |= map(select(.Name != "SDL2.dll" and .Name != "SDL2-LICENSE.txt"))' channel.json > legacy-channel.json
+            printf '<!-- ts4-channel:%s-->\n' "$(base64 -w0 legacy-channel.json)"
+            printf '<!-- ts4-channel-full:%s-->\n' "$(base64 -w0 channel.json)"
+          } > release-notes.md
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          echo "Listing releases for $GITHUB_REPOSITORY"
+          gh api --paginate "$releases?per_page=100" | jq -s 'add // []' > releases.json
+          jq --arg tag "$tag" 'map(select(.tag_name == $tag)) | first' releases.json > release.json
+          file=TS4Launcher-GitHub.zip
+          hash="sha256:$(sha256sum "$file" | cut -d' ' -f1)"
+          if jq -e '. == null' release.json >/dev/null; then
+            echo "Creating draft $tag"
+            gh api --method POST "$releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+              -f name="TS4 Test $version" -F draft=true -F body=@release-notes.md > release.json
+          fi
+          release_id=$(jq -er '.id' release.json)
+          if jq -e '.draft' release.json >/dev/null; then
+            upload_url=$(jq -er '.upload_url | split("{")[0]' release.json)
+            if ! jq -e --arg name "$file" --arg hash "$hash" \
+              '.assets[] | select(.name == $name and .digest == $hash and .state == "uploaded")' release.json >/dev/null; then
+              asset_id=$(jq -r --arg name "$file" '.assets[] | select(.name == $name) | .id' release.json)
+              if [[ -n "$asset_id" ]]; then
+                gh api --method DELETE "$releases/assets/$asset_id"
+              fi
+              echo "Uploading $file"
+              curl --fail-with-body --silent --show-error --output upload-response.json \
+                -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
+                --data-binary "@$file" "$upload_url?name=$file"
+            fi
+          fi
+          echo "Checking uploaded assets for $tag"
+          gh api "$releases/$release_id" > verified-release.json
+          jq -e --arg name "$file" --arg hash "$hash" \
+            '(.assets | length == 1) and (.assets[0] | .name == $name and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
+          if jq -e '.draft' verified-release.json >/dev/null; then
+            echo "Publishing $tag"
+            gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json
+          fi
+          gh api "$releases/latest" | jq -e --arg tag "$tag" '.tag_name == $tag' >/dev/null
+          previous_tag=$(jq -r --arg tag "$tag" --arg version "$version" '[.[] | select((.draft | not) and .tag_name != $tag and (.tag_name | startswith("test-")) and (.tag_name | startswith("test-" + $version + "-") | not))] | first | .tag_name // ""' releases.json)
+          printf 'release_id=%s\ntag=%s\nprevious_tag=%s\nversion=%s\nlauncher_hash=%s\n' \
+            "$release_id" "$tag" "$previous_tag" "$version" "$launcher_hash" >> "$GITHUB_OUTPUT"
+      - name: Record publication failure
+        if: failure()
+        shell: bash
+        run: |
+          set -euo pipefail
+          diagnostic=""
+          if [[ -f release-publish.log ]]; then
+            diagnostic=$(tail -n 25 release-publish.log)
+          fi
+          jq -n --arg sha "$GITHUB_SHA" --arg run "$GITHUB_RUN_ID" --arg diagnostic "$diagnostic" \
+            '{commit: $sha, result: "failure", run: $run, diagnostic: $diagnostic}' > status.json
+          blob=$(git hash-object -w status.json)
+          tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
+          receipt=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$tree" -m 'Record test release result')
+          git push --force origin "$receipt:refs/heads/ts4-release-status"
+  test-update:
+    needs: publish
+    runs-on: windows-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      diagnostic: ${{ steps.test.outputs.diagnostic }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      PREVIOUS_TAG: ${{ needs.publish.outputs.previous_tag }}
+      EXPECTED_VERSION: ${{ needs.publish.outputs.version }}
+      EXPECTED_LAUNCHER_HASH: ${{ needs.publish.outputs.launcher_hash }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update a Windows installation over HTTPS
+        id: test
+        shell: powershell
+        env:
+          TS4_GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference='Stop'
+          try {
+              $name='TS4Launcher-GitHub.zip'
+              $bundle=Join-Path (Get-Location).Path $name
+              if ($env:PREVIOUS_TAG) {
+                  $previous=Join-Path $env:RUNNER_TEMP 'ts4-previous'
+                  gh release download $env:PREVIOUS_TAG --pattern $name --dir $previous
+                  if ($LASTEXITCODE) { throw 'Could not download the previous GitHub release.' }
+                  $bundle=Join-Path $previous $name
+              }
+              & scripts/Test-GitHubUpdate.ps1 -Bundle $bundle -ExpectedVersion $env:EXPECTED_VERSION -ExpectedLauncherHash $env:EXPECTED_LAUNCHER_HASH
+          } catch {
+              $diagnostic=$_.Exception.GetBaseException().Message -replace '[\r\n]+',' '
+              "diagnostic=$diagnostic" | Out-File -FilePath $env:GITHUB_OUTPUT -Encoding utf8 -Append
+              throw
+          }
+  finalize:
+    needs: [publish, test-update]
+    if: always() && needs.publish.result == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_ID: ${{ needs.publish.outputs.release_id }}
+      RELEASE_TAG: ${{ needs.publish.outputs.tag }}
+      TEST_RESULT: ${{ needs['test-update'].result }}
+      TEST_DIAGNOSTIC: ${{ needs['test-update'].outputs.diagnostic }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retire older releases and record the result
+        shell: bash
+        run: |
+          set -euo pipefail
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          result=failure
+          diagnostic="$TEST_DIAGNOSTIC"
+          if [[ "$TEST_RESULT" == "success" ]]; then
+            diagnostic="Could not retire the previous test release."
+            if gh api --paginate "$releases?per_page=100" | jq -sr --arg tag "$RELEASE_TAG" \
+              '.[][] | select(.tag_name != $tag and (.tag_name | startswith("test-"))) | .id' > old-releases.txt; then
+              while IFS= read -r old_id; do
+                if ! gh api --method DELETE "$releases/$old_id"; then break; fi
+              done < old-releases.txt
+              if gh api --paginate "$releases?per_page=100" | jq -se --arg tag "$RELEASE_TAG" \
+                '[.[][] | select(.tag_name | startswith("test-")) | .tag_name] == [$tag]' >/dev/null; then
+                result=success
+                diagnostic=""
+              fi
+            fi
+          fi
+          gh api "$releases/$RELEASE_ID" | jq --arg sha "$GITHUB_SHA" --arg result "$result" --arg run "$GITHUB_RUN_ID" \
+            --arg diagnostic "$diagnostic" --arg tested "$TEST_RESULT" \
+            '{url: .html_url, tagName: .tag_name, assets: [.assets[] | {name, size, digest}], commit: $sha, result: $result, run: $run, diagnostic: $diagnostic, windowsUpdate: $tested}' > status.json
+          blob=$(git hash-object -w status.json)
+          tree=$(printf '100644 blob %s\tstatus.json\n' "$blob" | git mktree)
+          receipt=$(git -c user.name=github-actions -c user.email=github-actions@users.noreply.github.com commit-tree "$tree" -m 'Record test release result')
+          git push --force origin "$receipt:refs/heads/ts4-release-status"
+          [[ "$result" == "success" ]]
