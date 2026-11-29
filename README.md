@@ -10,6 +10,15 @@ The launcher imports and verifies your own copy of the `TEST01236` demo, prepare
 
 The ZIP includes the launcher and runtime. The project is in private testing and requires Windows x64 and a hardware adapter that can create a Direct3D 12 device. A stable 30 FPS is the current target, and performance varies by GPU and scene.
 
+## Screenshots
+
+| | |
+| :---: | :---: |
+| ![A new menu adapted for this Tech Demo](docs/screenshots/main-menu.png) | ![A look at the TS4 castle map](docs/screenshots/castle-map.png) |
+| A new menu adapted for this Tech Demo | A look at the TS4 castle map |
+| ![Play with bots or with friends in various arcade modes](docs/screenshots/arcade-modes.png) | ![Supports 1 to 4 players in Split-screen](docs/screenshots/split-screen.png) |
+| Play with bots or with friends in various arcade modes | Supports 1 to 4 players in Split-screen |
+
 ## Getting started
 
 To play a test build, you need a Windows x64 PC with .NET Framework 4.8, Direct3D 12 and the Windows Graphics Tools optional feature, plus the launcher package, a compatible runtime build, and your own copy of the demo. Keyboard and mouse and XInput controllers are supported.
@@ -39,7 +48,7 @@ The launcher verifies the files against the supported build, prepares the execut
 
 ## Game menus and controls
 
-The test runtime opens on a main menu with **CastleTS4**, the available map, and a choice of **Particle Splitter**, **Sir Chimpalot**, or **Ye Olde Wench**. The selected character is retained when restarting a match. You can also adjust audio and video from the game menus. **Return to Main Menu** in the pause menu lets you change characters between matches. Local split screen is still pending.
+The test runtime opens on a main menu with **CastleTS4**, the available map, and a choice of **Particle Splitter**, **Sir Chimpalot**, or **Ye Olde Wench**. The selected character is retained when restarting a match. You can also adjust audio and video from the game menus. **Return to Main Menu** in the pause menu lets you change characters between matches. The runtime supports solo play and local split-screen for up to four players.
 
 | Action | Default input |
 | --- | --- |
