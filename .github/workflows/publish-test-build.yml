@@ -32,8 +32,8 @@ jobs:
           version=$(jq -er '.Version | select(test("^[0-9.]+-[a-f0-9]+$"))' channel.json)
           launcher_hash=$(jq -er '.Launcher.Sha256 | select(test("^[a-f0-9]{64}$"))' channel.json)
           tag="test-$version-${launcher_hash:0:8}"
-          jq -e '([.Files[].Name] | sort) == ["MyGameRecomp.exe","Start-TS4.ps1","libc++.dll","libunwind.dll"] and .Launcher.Name == "TimeSplitters4-Launcher.exe"' channel.json >/dev/null
-          for name in MyGameRecomp.exe Start-TS4.ps1 libc++.dll libunwind.dll; do
+          jq -e '([.Files[].Name] | sort) == ["SDL2-LICENSE.txt","SDL2.dll","Start-TS4.ps1","TimeSplitters4-Game.exe","libc++.dll","libunwind.dll"] and .Launcher.Name == "TimeSplitters4-Launcher.exe"' channel.json >/dev/null
+          for name in TimeSplitters4-Game.exe SDL2-LICENSE.txt SDL2.dll Start-TS4.ps1 libc++.dll libunwind.dll; do
             sha=$(jq -er --arg name "$name" '.Files[] | select(.Name == $name) | .Sha256' channel.json)
             echo "$sha  payload/runtime/$name" | sha256sum -c -
           done
@@ -43,7 +43,9 @@ jobs:
             jq -r '.Notes' channel.json
             printf '\n[Download TS4 for Windows (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
             printf 'Extract the ZIP and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. Requires compatible Direct3D 12 hardware.\n\n'
-            printf '<!-- ts4-channel:%s-->\n' "$(base64 -w0 channel.json)"
+            jq -c '.Files |= map(select(.Name != "SDL2.dll" and .Name != "SDL2-LICENSE.txt"))' channel.json > legacy-channel.json
+            printf '<!-- ts4-channel:%s-->\n' "$(base64 -w0 legacy-channel.json)"
+            printf '<!-- ts4-channel-full:%s-->\n' "$(base64 -w0 channel.json)"
           } > release-notes.md
           releases="repos/$GITHUB_REPOSITORY/releases"
           echo "Listing releases for $GITHUB_REPOSITORY"
@@ -80,7 +82,7 @@ jobs:
             gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json
           fi
           gh api "$releases/latest" | jq -e --arg tag "$tag" '.tag_name == $tag' >/dev/null
-          previous_tag=$(jq -r --arg tag "$tag" '[.[] | select((.draft | not) and .tag_name != $tag and (.tag_name | startswith("test-")))] | first | .tag_name // ""' releases.json)
+          previous_tag=$(jq -r --arg tag "$tag" --arg version "$version" '[.[] | select((.draft | not) and .tag_name != $tag and (.tag_name | startswith("test-")) and (.tag_name | startswith("test-" + $version + "-") | not))] | first | .tag_name // ""' releases.json)
           printf 'release_id=%s\ntag=%s\nprevious_tag=%s\nversion=%s\nlauncher_hash=%s\n' \
             "$release_id" "$tag" "$previous_tag" "$version" "$launcher_hash" >> "$GITHUB_OUTPUT"
       - name: Record publication failure

@@ -12,7 +12,9 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using Forms = System.Windows.Forms;
 
 namespace TS4Launcher
@@ -21,6 +23,10 @@ namespace TS4Launcher
     {
         private readonly Window window;
         private readonly LauncherCore core;
+        private readonly BitmapSource[] artwork;
+        private readonly DispatcherTimer artworkTimer;
+        private static readonly TimeSpan artworkFadeDuration = TimeSpan.FromMilliseconds(450);
+        private int artworkIndex;
         private Release available;
         private bool busy;
         private bool playing;
@@ -41,8 +47,22 @@ namespace TS4Launcher
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("MainWindow.xaml"))
                 window = (Window)XamlReader.Load(stream);
             Element<TextBox>("PlayerNameInput").Text = core.Config.PlayerName ?? "player 1";
+            Element<TextBox>("PlayerTwoNameInput").Text = core.Config.PlayerTwoName ?? "player 2";
+            Element<TextBox>("PlayerThreeNameInput").Text = core.Config.PlayerThreeName ?? "player 3";
+            Element<TextBox>("PlayerFourNameInput").Text = core.Config.PlayerFourName ?? "player 4";
             Element<CheckBox>("AutoCheckBox").IsChecked = core.Config.AutoCheck;
-            SetImage("CourtyardImage", "courtyard.png");
+            artwork = new[] {
+                "courtyard.png", "artwork-2.png", "artwork-3.png", "artwork-weapons.png",
+                "artwork-4.png", "artwork-5.png", "artwork-6.png", "artwork-7.png"
+            }.Select(LoadBitmap).ToArray();
+            Element<Image>("CourtyardImage").Source = artwork[0];
+            artworkTimer = new DispatcherTimer(DispatcherPriority.Background, window.Dispatcher);
+            artworkTimer.Interval = TimeSpan.FromSeconds(3);
+            artworkTimer.Tick += delegate { AdvanceArtwork(); };
+            window.Loaded += delegate {
+                StartArtworkMotion(Element<Image>("CourtyardImage"), artworkIndex);
+                artworkTimer.Start();
+            };
             Element<Grid>("BodyGrid").SizeChanged += delegate { FitArtwork(); };
             SetImage("TitleIcon", "icon.png");
             SetImage("ProfileIcon", "icon.png");
@@ -86,7 +106,7 @@ namespace TS4Launcher
             window.Closing += delegate(object sender, System.ComponentModel.CancelEventArgs e) {
                 if (playing && discordPresence != null) { e.Cancel = true; closeAfterGame = true; window.WindowState = WindowState.Minimized; }
             };
-            window.Closed += delegate { closed = true; };
+            window.Closed += delegate { closed = true; artworkTimer.Stop(); };
             window.ContentRendered += async delegate {
                 if (core.Config.AutoCheck) await CheckOnOpen();
             };
@@ -165,6 +185,7 @@ namespace TS4Launcher
         {
             string originalLanguage = core.Config.Language;
             string originalName = core.Config.PlayerName;
+            string originalTwoName = core.Config.PlayerTwoName;
             bool originalAuto = core.Config.AutoCheck, originalDiscord = core.Config.DiscordRichPresence;
             var app = new LauncherApp(core);
             try {
@@ -172,9 +193,11 @@ namespace TS4Launcher
                 if (app.window.FindName("FeedInput") != null)
                     throw new Exception("The update channel field is still visible in Settings.");
                 app.Element<TextBox>("PlayerNameInput").Text = "  José  ";
+                app.Element<TextBox>("PlayerTwoNameInput").Text = "  André  ";
                 app.Element<CheckBox>("AutoCheckBox").IsChecked = false;
                 app.Refresh();
                 if (app.Element<TextBox>("PlayerNameInput").Text != "  José  " ||
+                    app.Element<TextBox>("PlayerTwoNameInput").Text != "  André  " ||
                     app.Element<CheckBox>("AutoCheckBox").IsChecked != false)
                     throw new Exception("A launcher refresh discarded the settings before Save could persist them.");
                 app.Element<CheckBox>("DiscordPresenceCheck").IsChecked = true;
@@ -183,13 +206,15 @@ namespace TS4Launcher
                 app.Element<Button>("SaveSettingsButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                 var saved = new LauncherCore(core.Root);
                 if (saved.Config.AutoCheck ||
-                    saved.Config.Language != "fr" || !saved.Config.DiscordRichPresence || saved.Config.PlayerName != "José")
+                    saved.Config.Language != "fr" || !saved.Config.DiscordRichPresence ||
+                    saved.Config.PlayerName != "José" || saved.Config.PlayerTwoName != "André")
                     throw new Exception("Save Settings did not persist all visible preferences.");
                 if (app.Element<TextBlock>("SettingsStatus").Text != Localization.Text("fr", "Settings saved."))
                     throw new Exception("Save Settings did not confirm success in the selected language.");
                 var reopened = new LauncherApp(saved);
                 try {
                     if (reopened.Element<TextBox>("PlayerNameInput").Text != "José" ||
+                        reopened.Element<TextBox>("PlayerTwoNameInput").Text != "André" ||
                         reopened.Element<CheckBox>("AutoCheckBox").IsChecked != false ||
                         reopened.Element<CheckBox>("DiscordPresenceCheck").IsChecked != true)
                         throw new Exception("Preferences did not reload when reopening the launcher.");
@@ -208,11 +233,16 @@ namespace TS4Launcher
                 if (app.Element<TextBox>("PlayerNameInput").Text != "Draft Name") throw new Exception("Background operation discarded draft settings.");
             } finally {
                 app.playing = false; app.window.Close();
-                core.SavePreferences(originalAuto, originalLanguage, originalDiscord, originalName);
+                core.SavePreferences(originalAuto, originalLanguage, originalDiscord, originalName, originalTwoName);
             }
         }
 
         private void SetImage(string control, string resource)
+        {
+            Element<Image>(control).Source = LoadBitmap(resource);
+        }
+
+        private static BitmapSource LoadBitmap(string resource)
         {
             using (var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resource)) {
                 var bitmap = new BitmapImage();
@@ -221,8 +251,45 @@ namespace TS4Launcher
                 bitmap.StreamSource = stream;
                 bitmap.EndInit();
                 bitmap.Freeze();
-                Element<Image>(control).Source = bitmap;
+                return bitmap;
             }
+        }
+
+        private void StartArtworkMotion(Image image, int index)
+        {
+            var zoom = new ScaleTransform();
+            var pan = new TranslateTransform();
+            var motion = new TransformGroup();
+            motion.Children.Add(zoom);
+            motion.Children.Add(pan);
+            image.RenderTransform = motion;
+
+            var duration = artworkTimer.Interval + artworkFadeDuration;
+            var scale = new DoubleAnimation(1.02, 1.05, duration);
+            var direction = index % 2 == 0 ? 1 : -1;
+            zoom.BeginAnimation(ScaleTransform.ScaleXProperty, scale);
+            zoom.BeginAnimation(ScaleTransform.ScaleYProperty, scale);
+            pan.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation(-3 * direction, 3 * direction, duration));
+        }
+
+        private void AdvanceArtwork()
+        {
+            var current = Element<Image>("CourtyardImage");
+            var incoming = Element<Image>("NextArtworkImage");
+            var transition = Element<Border>("ArtworkTransition");
+            artworkIndex = (artworkIndex + 1) % artwork.Length;
+            var next = artwork[artworkIndex];
+            incoming.Source = next;
+            StartArtworkMotion(incoming, artworkIndex);
+            var fade = new DoubleAnimation(0, 1, artworkFadeDuration);
+            fade.Completed += delegate {
+                current.Source = next;
+                current.RenderTransform = incoming.RenderTransform;
+                incoming.RenderTransform = Transform.Identity;
+                transition.BeginAnimation(UIElement.OpacityProperty, null);
+                incoming.Source = null;
+            };
+            transition.BeginAnimation(UIElement.OpacityProperty, fade);
         }
 
         private void DiscordStatus(string message)
@@ -245,8 +312,8 @@ namespace TS4Launcher
         private void FitArtwork()
         {
             var body = Element<Grid>("BodyGrid");
-            var bitmap = Element<Image>("CourtyardImage").Source as BitmapSource;
-            if (bitmap == null || body.ActualHeight <= 0 || body.ActualWidth <= 0) return;
+            var bitmap = artwork[0];
+            if (body.ActualHeight <= 0 || body.ActualWidth <= 0) return;
             // Fit the complete portrait to the available height; reserve room for the controls.
             var width = Math.Min(body.ActualHeight * bitmap.PixelWidth / bitmap.PixelHeight,
                 Math.Max(0, body.ActualWidth - 564));
@@ -307,8 +374,12 @@ namespace TS4Launcher
                 core.SavePreferences(Element<CheckBox>("AutoCheckBox").IsChecked == true,
                     language < 0 ? core.Config.Language : Localization.Codes[language],
                     Element<CheckBox>("DiscordPresenceCheck").IsChecked == true,
-                    Element<TextBox>("PlayerNameInput").Text);
+                    Element<TextBox>("PlayerNameInput").Text, Element<TextBox>("PlayerTwoNameInput").Text,
+                    Element<TextBox>("PlayerThreeNameInput").Text, Element<TextBox>("PlayerFourNameInput").Text);
                 Element<TextBox>("PlayerNameInput").Text = core.Config.PlayerName;
+                Element<TextBox>("PlayerTwoNameInput").Text = core.Config.PlayerTwoName;
+                Element<TextBox>("PlayerThreeNameInput").Text = core.Config.PlayerThreeName;
+                Element<TextBox>("PlayerFourNameInput").Text = core.Config.PlayerFourName;
                 if (previousDiscord != core.Config.DiscordRichPresence) RefreshDiscord();
                 ApplyLanguage();
                 UpdateLabel();

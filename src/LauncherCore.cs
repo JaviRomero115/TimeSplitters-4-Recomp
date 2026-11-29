@@ -25,6 +25,9 @@ namespace TS4Launcher
         public string Language = "";
         public bool DiscordRichPresence = false;
         public string PlayerName = "player 1";
+        public string PlayerTwoName = "player 2";
+        public string PlayerThreeName = "player 3";
+        public string PlayerFourName = "player 4";
     }
 
     public sealed class RequiredFile
@@ -90,8 +93,9 @@ namespace TS4Launcher
                 ReadJson<Release>(installedManifest).Version) > 0 ? bundled : installed;
         } }
         private readonly JavaScriptSerializer json = new JavaScriptSerializer { MaxJsonLength = 1024 * 1024 };
+        internal const string GameExecutableName = "TimeSplitters4-Game.exe";
         private static readonly string[] RuntimeFiles = {
-            "MyGameRecomp.exe", "libc++.dll", "libunwind.dll", "Start-TS4.ps1"
+            GameExecutableName, "libc++.dll", "libunwind.dll", "Start-TS4.ps1"
         };
 
         public LauncherCore(string root)
@@ -121,26 +125,43 @@ namespace TS4Launcher
                 (value >= '\u00C0' && value <= '\u00FF' && Char.IsLetter(value));
         }
 
-        public void SavePreferences(bool autoCheck, string language, bool discord, string playerName)
+        private static string NormalizePlayerName(string playerName, string fallback)
         {
             playerName = (playerName ?? "").Trim().Normalize(NormalizationForm.FormC);
             if (playerName.Length > 20 || !playerName.All(IsPlayerNameCharacter))
                 throw new InvalidDataException("Use up to 20 letters, numbers, spaces, apostrophes, dots, underscores or hyphens for the player name.");
-            if (playerName.Length == 0) playerName = "player 1";
+            return playerName.Length == 0 ? fallback : playerName;
+        }
+
+        public void SavePreferences(bool autoCheck, string language, bool discord, string playerName, string playerTwoName, string playerThreeName = null, string playerFourName = null)
+        {
+            playerName = NormalizePlayerName(playerName, "player 1");
+            playerTwoName = NormalizePlayerName(playerTwoName, "player 2");
+            playerThreeName = NormalizePlayerName(playerThreeName ?? Config.PlayerThreeName, "player 3");
+            var previousThreeName = Config.PlayerThreeName;
+            playerFourName = NormalizePlayerName(playerFourName ?? Config.PlayerFourName, "player 4");
+            var previousFourName = Config.PlayerFourName;
             var previousAuto = Config.AutoCheck;
             var previousLanguage = Config.Language;
             var previousDiscord = Config.DiscordRichPresence;
             var previousName = Config.PlayerName;
+            var previousTwoName = Config.PlayerTwoName;
             Config.AutoCheck = autoCheck;
             Config.Language = Localization.Normalize(language);
             Config.DiscordRichPresence = discord;
             Config.PlayerName = playerName;
+            Config.PlayerTwoName = playerTwoName;
+            Config.PlayerFourName = playerFourName;
+            Config.PlayerThreeName = playerThreeName;
             try { Save(); }
             catch {
                 Config.AutoCheck = previousAuto;
                 Config.Language = previousLanguage;
                 Config.DiscordRichPresence = previousDiscord;
                 Config.PlayerName = previousName;
+                Config.PlayerTwoName = previousTwoName;
+                Config.PlayerFourName = previousFourName;
+                Config.PlayerThreeName = previousThreeName;
                 throw;
             }
         }
@@ -337,11 +358,16 @@ namespace TS4Launcher
         private static void ValidateRelease(Release release)
         {
             if (release == null || release.Schema != 1 || release.Files == null ||
-                release.Files.Length != RuntimeFiles.Length || String.IsNullOrWhiteSpace(release.Version) ||
+                String.IsNullOrWhiteSpace(release.Version) ||
                 release.Version.Length > 80 || release.Version.Any(c => !Char.IsLetterOrDigit(c) && c != '.' && c != '-'))
                 throw new InvalidDataException("Invalid update manifest.");
-            if (!new HashSet<string>(release.Files.Select(f => f.Name), StringComparer.OrdinalIgnoreCase)
-                .SetEquals(RuntimeFiles)) throw new InvalidDataException("Unexpected update files.");
+            var files = new HashSet<string>(release.Files.Select(f => f.Name), StringComparer.OrdinalIgnoreCase);
+            var uniqueCount = files.Count;
+            if (files.Remove("MyGameRecomp.exe")) files.Add(GameExecutableName);
+            if (uniqueCount != release.Files.Length || files.Count != uniqueCount ||
+                (!files.SetEquals(RuntimeFiles) &&
+                 !files.SetEquals(RuntimeFiles.Concat(new[] { "SDL2.dll", "SDL2-LICENSE.txt" }))))
+                throw new InvalidDataException("Unexpected update files.");
             foreach (var file in release.Files) ValidateReleaseFile(file);
             if (release.Launcher != null) {
                 ValidateReleaseFile(release.Launcher);
@@ -422,6 +448,7 @@ namespace TS4Launcher
 
         private const string BundleName = "TS4Launcher-GitHub.zip";
         private const string BundleMetadata = "<!-- ts4-channel:";
+        private const string FullBundleMetadata = "<!-- ts4-channel-full:";
         private sealed class GitHubAsset
         {
             public string name { get; set; }
@@ -461,10 +488,11 @@ namespace TS4Launcher
             var urls = assets.Where(a => a.id > 0 && !String.IsNullOrEmpty(a.name))
                 .ToDictionary(a => a.name, a => assetRoot + a.id.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparer.Ordinal);
             var body = github.body ?? "";
-            int start = body.LastIndexOf(BundleMetadata, StringComparison.Ordinal);
+            string marker = body.Contains(FullBundleMetadata) ? FullBundleMetadata : BundleMetadata;
+            int start = body.LastIndexOf(marker, StringComparison.Ordinal);
             if (start >= 0)
             {
-                start += BundleMetadata.Length;
+                start += marker.Length;
                 int end = body.IndexOf("-->", start, StringComparison.Ordinal);
                 var zip = assets.SingleOrDefault(a => a.name == BundleName && a.id > 0);
                 if (end < 0 || zip == null || zip.digest == null || !zip.digest.StartsWith("sha256:", StringComparison.Ordinal))
@@ -623,6 +651,9 @@ namespace TS4Launcher
                 WorkingDirectory = State, WindowStyle = ProcessWindowStyle.Hidden
             };
             startInfo.EnvironmentVariables["TS4_PLAYER_NAME"] = Config.PlayerName ?? "player 1";
+            startInfo.EnvironmentVariables["TS4_PLAYER_TWO_NAME"] = Config.PlayerTwoName ?? "player 2";
+            startInfo.EnvironmentVariables["TS4_PLAYER_FOUR_NAME"] = Config.PlayerFourName ?? "player 4";
+            startInfo.EnvironmentVariables["TS4_PLAYER_THREE_NAME"] = Config.PlayerThreeName ?? "player 3";
             startInfo.EnvironmentVariables.Remove("TS4_GITHUB_TOKEN");
             return Process.Start(startInfo);
         }

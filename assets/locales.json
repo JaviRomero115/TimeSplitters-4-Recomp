@@ -23,11 +23,29 @@
     "LANGUE",
     "LINGUA"
   ],
-  "PLAYER NAME": [
-    "NOMBRE DEL JUGADOR",
-    "NOME DO JOGADOR",
-    "NOM DU JOUEUR",
-    "NOME DEL GIOCATORE"
+  "PLAYER 1 NAME": [
+    "NOMBRE DEL JUGADOR 1",
+    "NOME DO JOGADOR 1",
+    "NOM DU JOUEUR 1",
+    "NOME DEL GIOCATORE 1"
+  ],
+  "PLAYER 2 NAME": [
+    "NOMBRE DEL JUGADOR 2",
+    "NOME DO JOGADOR 2",
+    "NOM DU JOUEUR 2",
+    "NOME DEL GIOCATORE 2"
+  ],
+  "PLAYER 3 NAME": [
+    "NOMBRE DEL JUGADOR 3",
+    "NOME DO JOGADOR 3",
+    "NOM DU JOUEUR 3",
+    "NOME DEL GIOCATORE 3"
+  ],
+  "PLAYER 4 NAME": [
+    "NOMBRE DEL JUGADOR 4",
+    "NOME DO JOGADOR 4",
+    "NOM DU JOUEUR 4",
+    "NOME DEL GIOCATORE 4"
   ],
   "Use up to 20 letters, numbers, spaces, apostrophes, dots, underscores or hyphens for the player name.": [
     "Escribe hasta 20 caracteres. Puedes usar letras latinas, números, espacios, apóstrofos, puntos y guiones.",

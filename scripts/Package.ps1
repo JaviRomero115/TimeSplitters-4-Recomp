@@ -19,8 +19,9 @@ if ($Kind -eq 'launcher') {
 } else {
     $local=Join-Path $repo 'local'
     $release=Get-Content -LiteralPath (Join-Path $local 'channel.json') -Raw | ConvertFrom-Json
-    if ($release.Schema -ne 1 -or $release.Files.Count -ne 4) { throw 'Manifiesto de runtime inválido.' }
-    $allowed='MyGameRecomp.exe','libc++.dll','libunwind.dll','Start-TS4.ps1'
+    $allowed='TimeSplitters4-Game.exe','libc++.dll','libunwind.dll','Start-TS4.ps1','SDL2.dll','SDL2-LICENSE.txt'
+    if ($release.Schema -ne 1 -or $release.Files.Count -ne $allowed.Count -or
+        (Compare-Object $allowed @($release.Files.Name))) { throw 'Manifiesto de runtime inválido.' }
     foreach($file in $release.Files) {
         if ($file.Name -notin $allowed) { throw 'El paquete contiene un archivo inesperado.' }
         $source=[IO.Path]::GetFullPath((Join-Path $local $file.Path))

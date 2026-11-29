@@ -21,6 +21,11 @@ $arguments=@(
 foreach($asset in 'courtyard.png','icon.png','logo.png','launcher.ico') {
     $arguments+=('/resource:'+(Join-Path $PSScriptRoot "assets/$asset")+','+$asset)
 }
+$artworkFiles=@(2..7 | ForEach-Object { "artwork-$_.png" }) + @('artwork-weapons.png')
+$artworkArguments=@($artworkFiles | ForEach-Object {
+    $name=$_
+    '/resource:'+(Join-Path $PSScriptRoot "assets/$name")+','+$name
+})
 $arguments+=('/resource:'+(Join-Path $PSScriptRoot 'assets/locales.json')+',locales.json')
 $audio=Join-Path $PSScriptRoot 'local/private-firmware/flashATRAC.pic'
 if (!$PublicBuild -and (Test-Path -LiteralPath $audio)) {
@@ -33,7 +38,7 @@ foreach($asset in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'assets/me
     $arguments+=('/resource:'+$asset.FullName+',melee-'+$asset.BaseName)
 }
 $arguments+=@(Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'src') -Filter '*.cs' | ForEach-Object FullName)
-& $compiler @arguments
+& $compiler @arguments @artworkArguments
 if ($LASTEXITCODE) { throw 'La compilación del launcher ha fallado.' }
 $directArguments=@('/define:DIRECT_GAME',('/out:'+(Join-Path $OutputDirectory 'TimeSplitters4.exe')))
 $directArguments+=@($arguments | Where-Object { $_ -notlike '/out:*' })

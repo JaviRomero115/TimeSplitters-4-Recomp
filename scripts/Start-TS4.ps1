@@ -21,7 +21,7 @@ $sourceGame=[IO.Path]::GetFullPath($Game)
 $patch=[IO.Path]::GetFullPath($Patch)
 $firmware=[IO.Path]::GetFullPath($Firmware)
 $stateRoot=[IO.Path]::GetFullPath($StateRoot)
-$exe=Join-Path $PSScriptRoot 'MyGameRecomp.exe'
+$exe=Join-Path $PSScriptRoot 'TimeSplitters4-Game.exe'
 $sha=[Security.Cryptography.SHA256]::Create()
 try { $viewKey=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($sourceGame+'|'+$patch))).Replace('-','').Substring(0,16) }
 finally { $sha.Dispose() }
@@ -71,7 +71,7 @@ if ($ValidateOnly) {
     Write-Host "Firmware local $firmware"
     exit 0
 }
-if (Get-Process -Name MyGameRecomp,TS4Recomp,TS4-Warp-Diagnostico,TS4-Warp-PSO -ErrorAction SilentlyContinue) {
+if (Get-Process -Name TimeSplitters4-Game,MyGameRecomp,TS4Recomp,TS4-Warp-Diagnostico,TS4-Warp-PSO -ErrorAction SilentlyContinue) {
     throw 'Ya hay una instancia de TS4 en ejecución.'
 }
 
@@ -156,7 +156,7 @@ if ($StressTrace) {
 }
 $started=Get-Date
 $clock=[Diagnostics.Stopwatch]::StartNew()
-Write-Host 'TimeSplitters 4 (Direct3D 12). Enter pauses and Escape exits.'
+Write-Host 'TimeSplitters 4 (Direct3D 12). Enter pauses. Use Quit to Desktop or close the window to exit.'
 if ($Isolated) { Write-Host "Prueba aislada con límite de $seconds segundos." }
 $launch=@{
     FilePath=$exe
@@ -205,8 +205,8 @@ try {
         $env:PAD_FILE=if ($session -eq 1) {Join-Path $stateRoot 'return-menu-pad.txt'} else {$null}
         if ($env:PAD_FILE) { [IO.File]::WriteAllText($env:PAD_FILE,'') }
         $returnTestStep=0
-        $returnTestFlips=335,380,425,470,515
-        $returnTestButtons='0x0008 6','0x0040 6','0x4000 6','0x0010 6','0x4000 6'
+        $returnTestFlips=335,380,425,470,515,560,605,650,695
+        $returnTestButtons='0x0008 6','0x0040 6','0x0040 6','0x0040 6','0x0040 6','0x0040 6','0x4000 6','0x0010 6','0x4000 6'
     }
     if ($Isolated -and $TestRestartMatch) {
         $env:PAD_STICK=$null
@@ -253,7 +253,7 @@ try {
             $lastFlip=$currentFlip
             $lastProgress=$elapsed
         }
-        if ($Isolated -and $TestReturnToMenu -and $session -eq 1 -and $returnTestStep -lt 5 -and
+        if ($Isolated -and $TestReturnToMenu -and $session -eq 1 -and $returnTestStep -lt $returnTestFlips.Count -and
             $currentFlip -ge $returnTestFlips[$returnTestStep]) {
             [IO.File]::WriteAllText($env:PAD_FILE,$returnTestButtons[$returnTestStep])
             $returnTestStep++

@@ -10,7 +10,8 @@ $fixture=Join-Path $env:RUNNER_TEMP ('ts4-update-'+[guid]::NewGuid().ToString('N
 Expand-Archive -LiteralPath $Bundle -DestinationPath $fixture
 $launcher=Join-Path $fixture 'TimeSplitters4-Launcher.exe'
 $initialHash=(Get-FileHash -LiteralPath $launcher).Hash
-$native=Join-Path $fixture 'runtime/MyGameRecomp.exe'
+$native=Join-Path $fixture 'runtime/TimeSplitters4-Game.exe'
+if (!(Test-Path -LiteralPath $native)) { $native=Join-Path $fixture 'runtime/MyGameRecomp.exe' }
 $env:TS4_CONTROLS_INI=Join-Path $fixture 'previous-controls.ini'
 $menu=Start-Process -FilePath $native -ArgumentList '--menu-self-test' -WindowStyle Hidden -PassThru
 if (!$menu.WaitForExit(15000)) { $menu.Kill(); throw 'The packaged native runtime timed out.' }
@@ -59,8 +60,21 @@ if ($initialHash -ne $ExpectedLauncherHash) {
     }
 }
 
+$updatedAssembly=[Reflection.Assembly]::Load([IO.File]::ReadAllBytes($launcher))
+$updatedCoreType=$updatedAssembly.GetType('TS4Launcher.LauncherCore', $true)
+$updatedCore=$updatedCoreType.GetConstructor([type[]]@([string])).Invoke([object[]]@([string]$fixture))
+$completeRelease=$updatedCore.ReadChannel()
+if ($completeRelease.Version -ne $ExpectedVersion -or
+    'SDL2.dll' -notin $completeRelease.Files.Name -or 'SDL2-LICENSE.txt' -notin $completeRelease.Files.Name) {
+    throw 'The replacement launcher did not resolve the complete runtime.'
+}
+if (!$updatedCore.SameBuild($completeRelease, $updatedCore.Installed())) {
+    $updatedCore.Install($completeRelease, $status)
+}
+$updatedCore.VerifyRuntime()
+
 $installed=Get-Content -LiteralPath (Join-Path $fixture 'local/user/launcher.json') -Raw | ConvertFrom-Json
-$native=Join-Path $installed.InstalledFolder 'MyGameRecomp.exe'
+$native=Join-Path $installed.InstalledFolder 'TimeSplitters4-Game.exe'
 $env:TS4_CONTROLS_INI=Join-Path $fixture 'updated-controls.ini'
 $menu=Start-Process -FilePath $native -ArgumentList '--menu-self-test' -WindowStyle Hidden -PassThru
 if (!$menu.WaitForExit(15000)) { $menu.Kill(); throw 'The downloaded native runtime timed out.' }

@@ -18,9 +18,11 @@ if (!$Notes) { $Notes=$localizedNotes.en }
 $local=Join-Path $repo 'local'
 New-Item -ItemType Directory -Path $local -Force | Out-Null
 $sources=[ordered]@{
-    'MyGameRecomp.exe'=[IO.Path]::GetFullPath($Executable)
+    'TimeSplitters4-Game.exe'=[IO.Path]::GetFullPath($Executable)
     'libc++.dll'=(Join-Path $RuntimeDirectory 'libc++.dll')
     'libunwind.dll'=(Join-Path $RuntimeDirectory 'libunwind.dll')
+    'SDL2.dll'=(Join-Path $RuntimeDirectory 'SDL2.dll')
+    'SDL2-LICENSE.txt'=(Join-Path $repo 'licenses/SDL2.txt')
     'Start-TS4.ps1'=(Join-Path $PSScriptRoot 'Start-TS4.ps1')
 }
 $hashes=@{}
@@ -43,7 +45,7 @@ if (Test-Path -LiteralPath $channel) {
     }
     if ($same) { Write-Host "El canal de pruebas ya contiene $($previous.Version)"; return }
 }
-$version=(Get-Date -Format 'yyyy.MM.dd.HHmmss')+'-'+$hashes['MyGameRecomp.exe'].Substring(0,8)
+$version=(Get-Date -Format 'yyyy.MM.dd.HHmmss')+'-'+$hashes['TimeSplitters4-Game.exe'].Substring(0,8)
 $builds=Join-Path $local 'builds'
 New-Item -ItemType Directory -Path $builds -Force | Out-Null
 $folder=Join-Path $builds $version

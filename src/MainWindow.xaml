@@ -69,7 +69,10 @@
         <ColumnDefinition Width="*" />
       </Grid.ColumnDefinitions>
       <Grid x:Name="CourtyardPanel" ClipToBounds="True">
-        <Image x:Name="CourtyardImage" Stretch="Uniform" Width="{Binding ActualWidth, ElementName=CourtyardPanel}" Height="{Binding ActualHeight, ElementName=CourtyardPanel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Image x:Name="CourtyardImage" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" Width="{Binding ActualWidth, ElementName=CourtyardPanel}" Height="{Binding ActualHeight, ElementName=CourtyardPanel}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        <Border x:Name="ArtworkTransition" Background="Black" Opacity="0">
+          <Image x:Name="NextArtworkImage" Stretch="Uniform" RenderTransformOrigin="0.5,0.5" />
+        </Border>
       </Grid>
       <Grid Grid.Column="1" Margin="40,8,40,20">
         <Grid.RowDefinitions>
@@ -159,8 +162,14 @@
             <TextBlock Text="LANGUAGE" Tag="LANGUAGE" Foreground="{StaticResource Orange}" Margin="0,0,0,7"/>
             <ComboBox x:Name="LanguageSelector" MinHeight="36" FontSize="14" Foreground="#111111" Background="#EEEEEE" Margin="0,0,0,16" HorizontalContentAlignment="Left" Padding="8,4"/>
             <TextBlock Text="SETTINGS" FontSize="24" FontWeight="SemiBold" Margin="0,0,0,12" Tag="SETTINGS" />
-            <Label x:Name="PlayerNameLabel" Content="PLAYER NAME" Tag="PLAYER NAME" Target="{Binding ElementName=PlayerNameInput}" Padding="0" Foreground="{StaticResource Orange}" Margin="0,0,0,7" />
+            <Label x:Name="PlayerNameLabel" Content="PLAYER 1 NAME" Tag="PLAYER 1 NAME" Target="{Binding ElementName=PlayerNameInput}" Padding="0" Foreground="{StaticResource Orange}" Margin="0,0,0,7" />
             <TextBox x:Name="PlayerNameInput" MaxLength="20" Margin="0,0,0,16" AutomationProperties.LabeledBy="{Binding ElementName=PlayerNameLabel}" />
+            <Label x:Name="PlayerTwoNameLabel" Content="PLAYER 2 NAME" Tag="PLAYER 2 NAME" Target="{Binding ElementName=PlayerTwoNameInput}" Padding="0" Foreground="{StaticResource Orange}" Margin="0,0,0,7" />
+            <TextBox x:Name="PlayerTwoNameInput" MaxLength="20" Margin="0,0,0,16" AutomationProperties.LabeledBy="{Binding ElementName=PlayerTwoNameLabel}" />
+            <Label x:Name="PlayerThreeNameLabel" Content="PLAYER 3 NAME" Tag="PLAYER 3 NAME" Target="{Binding ElementName=PlayerThreeNameInput}" Padding="0" Foreground="{StaticResource Orange}" Margin="0,0,0,7" />
+            <TextBox x:Name="PlayerThreeNameInput" MaxLength="20" Margin="0,0,0,16" AutomationProperties.LabeledBy="{Binding ElementName=PlayerThreeNameLabel}" />
+            <Label x:Name="PlayerFourNameLabel" Content="PLAYER 4 NAME" Tag="PLAYER 4 NAME" Target="{Binding ElementName=PlayerFourNameInput}" Padding="0" Foreground="{StaticResource Orange}" Margin="0,0,0,7" />
+            <TextBox x:Name="PlayerFourNameInput" MaxLength="20" Margin="0,0,0,16" AutomationProperties.LabeledBy="{Binding ElementName=PlayerFourNameLabel}" />
             <TextBlock Text="DEMO FILES" Foreground="{StaticResource Orange}" Margin="0,0,0,7" Tag="DEMO FILES" />
             <TextBlock x:Name="DemoPathText" Text="No demo imported." TextWrapping="Wrap" Foreground="#B7BDC5" FontSize="12" Margin="0,0,0,7" Tag="No demo imported." />
             <Button x:Name="ChooseDemoButton" Content="CHOOSE DEMO FOLDER" Height="36" Margin="0,0,0,16" Tag="CHOOSE DEMO FOLDER" />
