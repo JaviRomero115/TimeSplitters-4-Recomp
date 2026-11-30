@@ -75,6 +75,7 @@ $updatedCore.VerifyRuntime()
 
 $installed=Get-Content -LiteralPath (Join-Path $fixture 'local/user/launcher.json') -Raw | ConvertFrom-Json
 $native=Join-Path $installed.InstalledFolder 'TimeSplitters4-Game.exe'
+if (!(Test-Path -LiteralPath $native)) { $native=Join-Path $installed.InstalledFolder 'MyGameRecomp.exe' }
 $env:TS4_CONTROLS_INI=Join-Path $fixture 'updated-controls.ini'
 $menu=Start-Process -FilePath $native -ArgumentList '--menu-self-test' -WindowStyle Hidden -PassThru
 if (!$menu.WaitForExit(15000)) { $menu.Kill(); throw 'The downloaded native runtime timed out.' }

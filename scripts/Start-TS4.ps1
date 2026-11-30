@@ -22,6 +22,9 @@ $patch=[IO.Path]::GetFullPath($Patch)
 $firmware=[IO.Path]::GetFullPath($Firmware)
 $stateRoot=[IO.Path]::GetFullPath($StateRoot)
 $exe=Join-Path $PSScriptRoot 'TimeSplitters4-Game.exe'
+if (!(Test-Path -LiteralPath $exe -PathType Leaf)) {
+    $exe=Join-Path $PSScriptRoot 'MyGameRecomp.exe'
+}
 $sha=[Security.Cryptography.SHA256]::Create()
 try { $viewKey=[BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($sourceGame+'|'+$patch))).Replace('-','').Substring(0,16) }
 finally { $sha.Dispose() }

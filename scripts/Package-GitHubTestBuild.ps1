@@ -23,7 +23,13 @@ $manifest | Add-Member -NotePropertyName Launcher -NotePropertyValue ([ordered]@
 $bundleRuntime=Join-Path $stage 'runtime'
 New-Item -ItemType Directory -Path $bundleRuntime | Out-Null
 foreach ($file in $manifest.Files) {
-    Copy-Item -LiteralPath (Join-Path $runtime $file.Name) -Destination $bundleRuntime
+    $source=Join-Path $runtime $file.Name
+    if ($file.Name -eq 'TimeSplitters4-Game.exe') {
+        # The oldest ZIP updater requires this exact name in both the manifest and the archive.
+        $file.Name='MyGameRecomp.exe'
+        $file.Path=$file.Name
+    }
+    Copy-Item -LiteralPath $source -Destination (Join-Path $bundleRuntime $file.Name)
 }
 [IO.File]::WriteAllText((Join-Path $bundleRuntime 'release.json'),($manifest | ConvertTo-Json -Depth 6),[Text.UTF8Encoding]::new($false))
 $archive=Join-Path $dist 'TS4Launcher-GitHub.zip'

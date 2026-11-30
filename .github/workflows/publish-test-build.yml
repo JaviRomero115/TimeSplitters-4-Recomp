@@ -32,8 +32,8 @@ jobs:
           version=$(jq -er '.Version | select(test("^[0-9.]+-[a-f0-9]+$"))' channel.json)
           launcher_hash=$(jq -er '.Launcher.Sha256 | select(test("^[a-f0-9]{64}$"))' channel.json)
           tag="test-$version-${launcher_hash:0:8}"
-          jq -e '([.Files[].Name] | sort) == ["SDL2-LICENSE.txt","SDL2.dll","Start-TS4.ps1","TimeSplitters4-Game.exe","libc++.dll","libunwind.dll"] and .Launcher.Name == "TimeSplitters4-Launcher.exe"' channel.json >/dev/null
-          for name in TimeSplitters4-Game.exe SDL2-LICENSE.txt SDL2.dll Start-TS4.ps1 libc++.dll libunwind.dll; do
+          jq -e '([.Files[].Name] | sort) == ["MyGameRecomp.exe","SDL2-LICENSE.txt","SDL2.dll","Start-TS4.ps1","libc++.dll","libunwind.dll"] and .Launcher.Name == "TimeSplitters4-Launcher.exe"' channel.json >/dev/null
+          for name in MyGameRecomp.exe SDL2-LICENSE.txt SDL2.dll Start-TS4.ps1 libc++.dll libunwind.dll; do
             sha=$(jq -er --arg name "$name" '.Files[] | select(.Name == $name) | .Sha256' channel.json)
             echo "$sha  payload/runtime/$name" | sha256sum -c -
           done
@@ -82,7 +82,8 @@ jobs:
             gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json
           fi
           gh api "$releases/latest" | jq -e --arg tag "$tag" '.tag_name == $tag' >/dev/null
-          previous_tag=$(jq -r --arg tag "$tag" --arg version "$version" '[.[] | select((.draft | not) and .tag_name != $tag and (.tag_name | startswith("test-")) and (.tag_name | startswith("test-" + $version + "-") | not))] | first | .tag_name // ""' releases.json)
+          runtime_hash=${version##*-}
+          previous_tag=$(jq -r --arg tag "$tag" --arg runtime "$runtime_hash" '[.[] | select((.draft | not) and .tag_name != $tag and (.tag_name | startswith("test-")) and (.tag_name | split("-") | .[2] != $runtime))] | first | .tag_name // ""' releases.json)
           printf 'release_id=%s\ntag=%s\nprevious_tag=%s\nversion=%s\nlauncher_hash=%s\n' \
             "$release_id" "$tag" "$previous_tag" "$version" "$launcher_hash" >> "$GITHUB_OUTPUT"
       - name: Record publication failure
