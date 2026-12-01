@@ -8,7 +8,9 @@ The launcher imports and verifies your own copy of the `TEST01236` demo, prepare
 
 [Download TS4 for Windows (ZIP)](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/latest/download/TS4Launcher-GitHub.zip)
 
-The ZIP includes the launcher and runtime. The project is in private testing and requires Windows x64 and a hardware adapter that can create a Direct3D 12 device. A stable 30 FPS is the current target, and performance varies by GPU and scene.
+The ZIP includes the launcher and runtime for this early preview. It requires Windows x64 and a hardware adapter with Direct3D 12 support.
+
+**Recommended for V.0.1:** In the game's main menu, open **Video Options**, set **FPS limit** to **30 FPS**, and select **Apply**. Performance varies by hardware, scene, and bot count. Three- and four-player split-screen are experimental.
 
 ## Screenshots
 
