@@ -8,7 +8,7 @@ The launcher imports and verifies your own copy of the `TEST01236` demo, prepare
 
 [Download TS4 for Windows (ZIP)](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/latest/download/TS4Launcher-GitHub.zip)
 
-The ZIP includes the launcher and runtime for this early preview. It requires Windows x64 and a hardware adapter with Direct3D 12 support.
+The public V.0.1 ZIP includes the launcher and runtime. It requires Windows x64 and a hardware adapter with Direct3D 12 support.
 
 **Recommended for V.0.1:** In the game's main menu, open **Video Options**, set **FPS limit** to **30 FPS**, and select **Apply**. Performance varies by hardware, scene, and bot count. Three- and four-player split-screen are experimental.
 
@@ -23,7 +23,7 @@ The ZIP includes the launcher and runtime for this early preview. It requires Wi
 
 ## Getting started
 
-To play a test build, you need a Windows x64 PC with .NET Framework 4.8, Direct3D 12 and the Windows Graphics Tools optional feature, plus the launcher package, a compatible runtime build, and your own copy of the demo. Keyboard and mouse and XInput controllers are supported.
+To play a test build, you need a Windows x64 PC with .NET Framework 4.8, Direct3D 12 and the Windows Graphics Tools optional feature, plus the launcher package, a compatible runtime build, and your own copy of the demo. The game supports keyboard and mouse, SDL2-compatible controllers such as DualSense, and XInput controllers.
 
 1. Extract the launcher package into a writable folder with a short path, such as `C:\Games\TS4`.
 2. Open `TimeSplitters4-Launcher.exe`. The GitHub ZIP includes a verified runtime and selects the GitHub update channel automatically.
@@ -50,21 +50,24 @@ The launcher verifies the files against the supported build, prepares the execut
 
 ## Game menus and controls
 
-The test runtime opens on a main menu with **CastleTS4**, the available map, and a choice of **Particle Splitter**, **Sir Chimpalot**, or **Ye Olde Wench**. The selected character is retained when restarting a match. You can also adjust audio and video from the game menus. **Return to Main Menu** in the pause menu lets you change characters between matches. The runtime supports solo play and local split-screen for up to four players.
+The main menu opens on **CastleTS4** with **Free Roam**, **Deathmatch**, **Elimination**, and **Team Deathmatch**. Choose **Edit Mode** to configure bots and the available match rules. **Free Roam → Edit Mode → Bots → None** allows solo exploration without bots.
+
+The playable characters are **Peasant Dopplesplitter**, **Sir Chimpalot**, **Ye Olde Wench**, **Cortez TSFP**, and **Jo-Beth Casey TSFP**. Connect controllers to add local players and choose their characters. Select **Return to Main Menu** from the pause menu to change the setup between matches.
 
 | Action | Default input |
 | --- | --- |
+| Navigate the main menu | W, A, S, D, arrow keys, or mouse |
 | Move | W, A, S, D |
 | Look | Mouse. Click inside the game window to capture it. |
 | Fire / aim | Left / right mouse button |
 | Jump / crouch / reload | Space / C / R |
 | Melee | Mouse button 4 |
 | Next / previous weapon | Scroll down / up |
-| Scores / pause | Tab / Enter |
-| Settings | F1 |
-| Exit the game | Esc when the F1 menu is closed |
+| Scores / pause | Tab / Enter or Esc to pause |
+| Input settings | F1 |
+| Exit the game | Quit to Desktop or close the window |
 
-**F1** opens keyboard and mouse bindings, controller bindings, sensitivity, inverted look, vibration, and crosshair options. The **Visuals** tab lets you hide first-person arms while keeping the weapon visible and disable new blood effects. Select **Save** to apply your changes.
+**F1** lets you remap keyboard, mouse, and controller buttons for local players. In **Visuals**, you can toggle **Hands** and **FPS Counter**. Changes to **Hands** require a game restart and apply to all local players. **Controls** in the main and pause menus contains gameplay options such as **Inverse Look**, **Vibration**, and **Crosshair**. Only Player 1 can change **Video Options** from the pause menu. In-match video changes require a restart.
 
 The launcher and its release notes are available in English, Spanish, Portuguese, French, and Italian. **Discord Rich Presence** is an opt-in setting that displays your activity in the desktop Discord client. Maintainer setup is covered in [DISCORD-SETUP.md](DISCORD-SETUP.md).
 
@@ -104,7 +107,7 @@ If you maintain a compiled runtime, update `assets/release-notes.json` in all fi
 
 The release launcher checks GitHub Releases when you click **Check for updates** or open the launcher with automatic checks enabled. Both use the same source. Updates are available after a new release is published. The launcher downloads the release ZIP once, verifies its size and SHA-256 along with the required files, and restarts when the launcher itself is updated. Developer builds use `local/channel.json` by default. If you installed the older launcher that used separate release files, download and extract the new ZIP into your launcher folder once to migrate. Keep the existing `local` folder to retain your settings and imported paths.
 
-While the repository is private, each tester needs their own GitHub access. For automatic downloads, provide that tester's GitHub token with repository contents read access through the Windows user environment variable `TS4_GITHUB_TOKEN`. The launcher sends it only to the API for this repository. A tester without a token can still use the bundled build and download a newer ZIP from the Releases page after signing in.
+The public release and launcher updates are available without signing in to GitHub or setting up an access token.
 
 To publish a verified build, run `scripts/Publish-GitHubTestBuild.ps1` with your SSH deploy key and known-hosts file. The script sends the package through the `ts4-release` branch. GitHub Actions uploads and verifies the new release, marks it as latest, and then removes older releases from this test channel. Use the [workflow page](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/actions/workflows/publish-test-build.yml) to check the result.
 
