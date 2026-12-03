@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -30,6 +31,14 @@ namespace TS4Launcher
                 }
                 File.Copy(Path.Combine(source.Root, "requirements.json"), Path.Combine(root, "requirements.json"));
                 var core = new LauncherCore(root);
+                var previousCulture = CultureInfo.CurrentUICulture;
+                try {
+                    CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("es-ES");
+                    if (core.Config.Language != "en" || Localization.Normalize("") != "en")
+                        throw new Exception("Fresh launcher did not default to English.");
+                } finally {
+                    CultureInfo.CurrentUICulture = previousCulture;
+                }
                 FirmwarePupTests.Run(core);
                 DiscordPresenceTests.Run(core);
                 DemoExecutableTests.Run(Path.Combine(core.State, "self"));

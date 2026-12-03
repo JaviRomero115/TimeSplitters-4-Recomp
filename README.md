@@ -8,9 +8,9 @@ The launcher imports and verifies your own copy of the `TEST01236` demo, prepare
 
 [Download TS4 for Windows (ZIP)](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/latest/download/TS4Launcher-GitHub.zip)
 
-The public V.0.1 ZIP includes the launcher and runtime. It requires Windows x64 and a hardware adapter with Direct3D 12 support.
+The public V0.2 ZIP includes the launcher and runtime. It requires Windows x64 and a hardware adapter with Direct3D 12 support.
 
-**Recommended for V.0.1:** In the game's main menu, open **Video Options**, set **FPS limit** to **30 FPS**, and select **Apply**. Performance varies by hardware, scene, and bot count. Three- and four-player split-screen are experimental.
+**Recommended for V0.2:** In the game's main menu, open **Video Options**, set **FPS limit** to **30 FPS**, and select **Apply**. Performance varies by hardware, scene, and bot count. Drops can still occur with all bots active. Three- and four-player split-screen are experimental.
 
 ## Screenshots
 
@@ -50,7 +50,7 @@ The launcher verifies the files against the supported build, prepares the execut
 
 ## Game menus and controls
 
-The main menu opens on **CastleTS4** with **Free Roam**, **Deathmatch**, **Elimination**, and **Team Deathmatch**. Choose **Edit Mode** to configure bots and the available match rules. **Free Roam → Edit Mode → Bots → None** allows solo exploration without bots.
+The main menu opens on **CastleTS4** with **Free Roam**, **Deathmatch**, **Elimination**, and **Team Deathmatch**. Free Roam starts with **Bots** set to **None** on a fresh installation. Choose **Edit Mode** to configure bots and other match rules.
 
 The playable characters are **Peasant Dopplesplitter**, **Sir Chimpalot**, **Ye Olde Wench**, **Cortez TSFP**, and **Jo-Beth Casey TSFP**. Connect controllers to add local players and choose their characters. Select **Return to Main Menu** from the pause menu to change the setup between matches.
 
@@ -69,7 +69,7 @@ The playable characters are **Peasant Dopplesplitter**, **Sir Chimpalot**, **Ye 
 
 **F1** lets you remap keyboard, mouse, and controller buttons for local players. In **Visuals**, you can toggle **Hands** and **FPS Counter**. Changes to **Hands** require a game restart and apply to all local players. **Controls** in the main and pause menus contains gameplay options such as **Inverse Look**, **Vibration**, and **Crosshair**. Only Player 1 can change **Video Options** from the pause menu. In-match video changes require a restart.
 
-The launcher and its release notes are available in English, Spanish, Portuguese, French, and Italian. **Discord Rich Presence** is an opt-in setting that displays your activity in the desktop Discord client. Maintainer setup is covered in [DISCORD-SETUP.md](DISCORD-SETUP.md).
+The launcher opens in English on a fresh installation. Its interface and release notes are available in English, Spanish, Portuguese, French, and Italian. **Discord Rich Presence** is an opt-in setting that displays your activity in the desktop Discord client. Maintainer setup is covered in [DISCORD-SETUP.md](DISCORD-SETUP.md).
 
 ## Build the launcher
 
@@ -91,7 +91,7 @@ A successful run exits with code `0` and reports `PASS`. It checks update verifi
 
 ## Packaging and updates
 
-If you maintain a compiled runtime, update `assets/release-notes.json` in all five languages, then prepare the local channel and packages. The runtime directory must contain `libc++.dll` and `libunwind.dll`.
+If you maintain a compiled runtime, update `assets/release-notes.json` in all five languages, then prepare the local channel and packages. The runtime directory must contain `libc++.dll`, `libunwind.dll` and the x64 `SDL2.dll`.
 
 ```powershell
 .\scripts\Publish-TestBuild.ps1 -Executable "C:\path\MyGameRecomp.exe" -RuntimeDirectory "C:\path\runtime"

@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -10,6 +9,7 @@ namespace TS4Launcher
 {
     public static class Localization
     {
+        public const string DefaultLanguage = "en";
         public static readonly string[] Codes = { "es", "en", "pt", "fr", "it" };
         public static readonly string[] Names = { "Español", "English", "Português", "Français", "Italiano" };
         private static readonly string[] Columns = { "es", "pt", "fr", "it" };
@@ -24,9 +24,9 @@ namespace TS4Launcher
 
         public static string Normalize(string language)
         {
-            var value = String.IsNullOrWhiteSpace(language) ? CultureInfo.CurrentUICulture.TwoLetterISOLanguageName : language;
-            value = value.Split('-', '_')[0].ToLowerInvariant();
-            return Codes.Contains(value) ? value : "en";
+            if (String.IsNullOrWhiteSpace(language)) return DefaultLanguage;
+            var value = language.Split('-', '_')[0].ToLowerInvariant();
+            return Codes.Contains(value) ? value : DefaultLanguage;
         }
 
         public static string Text(string language, string source)

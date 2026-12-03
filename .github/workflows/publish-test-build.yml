@@ -41,7 +41,7 @@ jobs:
           echo "$sha  payload/TimeSplitters4-Launcher.exe" | sha256sum -c -
           {
             jq -r '.Notes' channel.json
-            printf '\n[Download TS4 for Windows (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
+            printf '\n[Download TS4 PC Recomp V0.2 (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
             printf 'Extract the ZIP and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. Requires compatible Direct3D 12 hardware.\n\n'
             jq -c '.Files |= map(select(.Name != "SDL2.dll" and .Name != "SDL2-LICENSE.txt"))' channel.json > legacy-channel.json
             printf '<!-- ts4-channel:%s-->\n' "$(base64 -w0 legacy-channel.json)"
@@ -56,7 +56,7 @@ jobs:
           if jq -e '. == null' release.json >/dev/null; then
             echo "Creating draft $tag"
             gh api --method POST "$releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
-              -f name="TS4 Test $version" -F draft=true -F body=@release-notes.md > release.json
+              -f name="TS4 PC Recomp V0.2" -F draft=true -F body=@release-notes.md > release.json
           fi
           release_id=$(jq -er '.id' release.json)
           if jq -e '.draft' release.json >/dev/null; then
@@ -70,13 +70,13 @@ jobs:
               echo "Uploading $file"
               curl --fail-with-body --silent --show-error --output upload-response.json \
                 -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
-                --data-binary "@$file" "$upload_url?name=$file"
+                --data-binary "@$file" "$upload_url?name=$file&label=TS4%20PC%20Recomp%20V0.2.zip"
             fi
           fi
           echo "Checking uploaded assets for $tag"
           gh api "$releases/$release_id" > verified-release.json
           jq -e --arg name "$file" --arg hash "$hash" \
-            '(.assets | length == 1) and (.assets[0] | .name == $name and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
+            '.name == "TS4 PC Recomp V0.2" and (.assets | length == 1) and (.assets[0] | .name == $name and .label == "TS4 PC Recomp V0.2.zip" and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
           if jq -e '.draft' verified-release.json >/dev/null; then
             echo "Publishing $tag"
             gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json

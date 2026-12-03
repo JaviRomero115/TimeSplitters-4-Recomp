@@ -22,7 +22,7 @@ namespace TS4Launcher
         public string UpdateFeed = "";
         public bool AutoCheck = true;
         public string InstalledFolder = "";
-        public string Language = "";
+        public string Language = Localization.DefaultLanguage;
         public bool DiscordRichPresence = false;
         public string PlayerName = "player 1";
         public string PlayerTwoName = "player 2";
