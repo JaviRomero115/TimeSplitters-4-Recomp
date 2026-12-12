@@ -27,6 +27,9 @@ jobs:
           set -euo pipefail
           exec > >(tee release-publish.log) 2>&1
           mkdir payload
+          if [[ ! -f TS4Launcher-GitHub.zip ]]; then
+            cat TS4Launcher-GitHub.zip.part-* > TS4Launcher-GitHub.zip
+          fi
           unzip -q TS4Launcher-GitHub.zip -d payload
           cp payload/runtime/release.json channel.json
           version=$(jq -er '.Version | select(test("^[0-9.]+-[a-f0-9]+$"))' channel.json)
@@ -41,9 +44,9 @@ jobs:
           echo "$sha  payload/TimeSplitters4-Launcher.exe" | sha256sum -c -
           {
             jq -r '.Notes' channel.json
-            printf '\n[Download TS4 PC Recomp V0.2 (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
+            printf '\n[Download TS4 PC Recomp V0.3 (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
             printf 'Extract the ZIP and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. Requires compatible Direct3D 12 hardware.\n\n'
-            jq -c '.Files |= map(select(.Name != "SDL2.dll" and .Name != "SDL2-LICENSE.txt"))' channel.json > legacy-channel.json
+            jq -c 'del(.NotesLocalized) | .Files |= map(select(.Name != "SDL2.dll" and .Name != "SDL2-LICENSE.txt"))' channel.json > legacy-channel.json
             printf '<!-- ts4-channel:%s-->\n' "$(base64 -w0 legacy-channel.json)"
             printf '<!-- ts4-channel-full:%s-->\n' "$(base64 -w0 channel.json)"
           } > release-notes.md
@@ -56,7 +59,7 @@ jobs:
           if jq -e '. == null' release.json >/dev/null; then
             echo "Creating draft $tag"
             gh api --method POST "$releases" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
-              -f name="TS4 PC Recomp V0.2" -F draft=true -F body=@release-notes.md > release.json
+              -f name="TS4 PC Recomp V0.3" -F draft=true -F body=@release-notes.md > release.json
           fi
           release_id=$(jq -er '.id' release.json)
           if jq -e '.draft' release.json >/dev/null; then
@@ -70,13 +73,13 @@ jobs:
               echo "Uploading $file"
               curl --fail-with-body --silent --show-error --output upload-response.json \
                 -H "Authorization: Bearer $GH_TOKEN" -H 'Content-Type: application/octet-stream' \
-                --data-binary "@$file" "$upload_url?name=$file&label=TS4%20PC%20Recomp%20V0.2.zip"
+                --data-binary "@$file" "$upload_url?name=$file&label=TS4%20PC%20Recomp%20V0.3.zip"
             fi
           fi
           echo "Checking uploaded assets for $tag"
           gh api "$releases/$release_id" > verified-release.json
           jq -e --arg name "$file" --arg hash "$hash" \
-            '.name == "TS4 PC Recomp V0.2" and (.assets | length == 1) and (.assets[0] | .name == $name and .label == "TS4 PC Recomp V0.2.zip" and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
+            '.name == "TS4 PC Recomp V0.3" and (.assets | length == 1) and (.assets[0] | .name == $name and .label == "TS4 PC Recomp V0.3.zip" and .digest == $hash and .state == "uploaded")' verified-release.json >/dev/null
           if jq -e '.draft' verified-release.json >/dev/null; then
             echo "Publishing $tag"
             gh api --method PATCH "$releases/$release_id" -F draft=false -f make_latest=true > verified-release.json
@@ -127,6 +130,17 @@ jobs:
           try {
               $name='TS4Launcher-GitHub.zip'
               $bundle=Join-Path (Get-Location).Path $name
+              if (!(Test-Path -LiteralPath $bundle) -and !$env:PREVIOUS_TAG) {
+                  $parts = @(Get-ChildItem -File "$name.part-*" | Sort-Object Name)
+                  if (!$parts.Count) { throw 'Could not find the staged release ZIP.' }
+                  $archive = [IO.File]::Create($bundle)
+                  try {
+                      foreach ($part in $parts) {
+                          $inputPart = [IO.File]::OpenRead($part.FullName)
+                          try { $inputPart.CopyTo($archive) } finally { $inputPart.Dispose() }
+                      }
+                  } finally { $archive.Dispose() }
+              }
               if ($env:PREVIOUS_TAG) {
                   $previous=Join-Path $env:RUNNER_TEMP 'ts4-previous'
                   gh release download $env:PREVIOUS_TAG --pattern $name --dir $previous
@@ -151,7 +165,7 @@ jobs:
       TEST_DIAGNOSTIC: ${{ needs['test-update'].outputs.diagnostic }}
     steps:
       - uses: actions/checkout@v4
-      - name: Retire older releases and record the result
+      - name: Record the release verification result
         shell: bash
         run: |
           set -euo pipefail
@@ -159,18 +173,8 @@ jobs:
           result=failure
           diagnostic="$TEST_DIAGNOSTIC"
           if [[ "$TEST_RESULT" == "success" ]]; then
-            diagnostic="Could not retire the previous test release."
-            if gh api --paginate "$releases?per_page=100" | jq -sr --arg tag "$RELEASE_TAG" \
-              '.[][] | select(.tag_name != $tag and (.tag_name | startswith("test-"))) | .id' > old-releases.txt; then
-              while IFS= read -r old_id; do
-                if ! gh api --method DELETE "$releases/$old_id"; then break; fi
-              done < old-releases.txt
-              if gh api --paginate "$releases?per_page=100" | jq -se --arg tag "$RELEASE_TAG" \
-                '[.[][] | select(.tag_name | startswith("test-")) | .tag_name] == [$tag]' >/dev/null; then
-                result=success
-                diagnostic=""
-              fi
-            fi
+            result=success
+            diagnostic=""
           fi
           gh api "$releases/$RELEASE_ID" | jq --arg sha "$GITHUB_SHA" --arg result "$result" --arg run "$GITHUB_RUN_ID" \
             --arg diagnostic "$diagnostic" --arg tested "$TEST_RESULT" \

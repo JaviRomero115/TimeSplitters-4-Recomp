@@ -31,9 +31,37 @@ try {
     $scripts=Join-Path $stage 'scripts'
     New-Item -ItemType Directory -Path $scripts -Force | Out-Null
     Copy-Item -LiteralPath (Join-Path $root 'scripts/Test-GitHubUpdate.ps1') -Destination $scripts
-    Copy-Item -LiteralPath (Join-Path $root 'dist/TS4Launcher-GitHub.zip') -Destination $stage
+    $archive=Get-Item -LiteralPath (Join-Path $root 'dist/TS4Launcher-GitHub.zip')
+    if ($archive.Length -le 90MB) {
+        Copy-Item -LiteralPath $archive.FullName -Destination $stage
+        $stagedArchive=@($archive.Name)
+    } else {
+        # GitHub limits individual Git blobs to 100 MiB. Actions rejoins these
+        # parts before uploading the complete ZIP as one release asset.
+        $buffer=New-Object byte[] (1MB)
+        $input=[IO.File]::OpenRead($archive.FullName)
+        try {
+            $part=0
+            $stagedArchive=@()
+            while ($input.Position -lt $input.Length) {
+                $partName='{0}.part-{1:D4}' -f $archive.Name,$part
+                $output=[IO.File]::Create((Join-Path $stage $partName))
+                try {
+                    $remaining=[Math]::Min(64MB,$input.Length-$input.Position)
+                    while ($remaining -gt 0) {
+                        $count=$input.Read($buffer,0,[int][Math]::Min($buffer.Length,$remaining))
+                        if (!$count) { throw 'The ZIP ended while staging the release.' }
+                        $output.Write($buffer,0,$count)
+                        $remaining-=$count
+                    }
+                } finally { $output.Dispose() }
+                $stagedArchive+=$partName
+                $part++
+            }
+        } finally { $input.Dispose() }
+    }
     Invoke-ReleaseGit -C $stage init --quiet -b ts4-release
-    Invoke-ReleaseGit -C $stage add -- .github/workflows/publish-test-build.yml scripts/Test-GitHubUpdate.ps1 TS4Launcher-GitHub.zip
+    Invoke-ReleaseGit -C $stage add -- .github/workflows/publish-test-build.yml scripts/Test-GitHubUpdate.ps1 @stagedArchive
     Invoke-ReleaseGit -C $stage -c 'user.name=JaviRomero115' -c 'user.email=JaviRomero115@users.noreply.github.com' commit --quiet -m 'Stage verified TS4 test build'
     Invoke-ReleaseGit -C $stage push "--force-with-lease=${ref}:$sha" $remote "HEAD:$ref"
     Invoke-ReleaseGit -C $stage rev-parse HEAD

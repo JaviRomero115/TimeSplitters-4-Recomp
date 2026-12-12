@@ -8,9 +8,11 @@ The launcher imports and verifies your own copy of the `TEST01236` demo, prepare
 
 [Download TS4 for Windows (ZIP)](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/latest/download/TS4Launcher-GitHub.zip)
 
-The public V0.2 ZIP includes the launcher and runtime. It requires Windows x64 and a hardware adapter with Direct3D 12 support.
+The public V0.3 ZIP includes the launcher and runtime. It requires Windows x64 and a hardware adapter with Direct3D 12 support.
 
-**Recommended for V0.2:** In the game's main menu, open **Video Options**, set **FPS limit** to **30 FPS**, and select **Apply**. Performance varies by hardware, scene, and bot count. Drops can still occur with all bots active. Three- and four-player split-screen are experimental.
+V0.3 adds a fan-made CastleTS4 Story mission for one or two local players, with separate comics, animated cutscenes, three difficulties, enemy waves, a boss encounter, and extraction through the time portal. Story Co-op includes configurable friendly fire and mission failure rules. Free Roam adds Free Cam and a Higher Jumps toggle. This release also includes performance and frame pacing improvements for solo and two-player split-screen.
+
+**Recommended for V0.3:** In the game's main menu, open **Video Options**, set **FPS limit** to **30 FPS**, and select **Apply**. Performance varies by hardware, scene, and bot count. Drops can still occur with all bots active. Three- and four-player split-screen are experimental.
 
 ## Screenshots
 
@@ -111,7 +113,7 @@ The release launcher checks GitHub Releases when you click **Check for updates**
 
 The public release and launcher updates are available without signing in to GitHub or setting up an access token.
 
-To publish a verified build, run `scripts/Publish-GitHubTestBuild.ps1` with your SSH deploy key and known-hosts file. The script sends the package through the `ts4-release` branch. GitHub Actions uploads and verifies the new release, marks it as latest, and then removes older releases from this test channel. Use the [workflow page](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/actions/workflows/publish-test-build.yml) to check the result.
+To publish a verified build, run `scripts/Publish-GitHubTestBuild.ps1` with your SSH deploy key and known-hosts file. The script sends the package through the `ts4-release` branch. GitHub Actions uploads and verifies the new release, marks it as latest, then verifies launcher updates from the previous release. Use the [workflow page](https://github.com/JaviRomero115/TimeSplitters-4-Recomp/actions/workflows/publish-test-build.yml) to check the result.
 
 ## Reporting issues
 
