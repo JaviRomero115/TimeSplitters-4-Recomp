@@ -46,7 +46,7 @@ jobs:
             jq -r '.Notes' channel.json
             printf '\n[Download TS4 PC Recomp V0.3 (ZIP)](https://github.com/%s/releases/download/%s/TS4Launcher-GitHub.zip)\n\n' "$GITHUB_REPOSITORY" "$tag"
             printf 'Extract the ZIP and open TimeSplitters4-Launcher.exe. Bring your own TEST01236 demo and PS3 firmware. Requires compatible Direct3D 12 hardware.\n\n'
-            jq -c '.Files |= map(select(.Name != "SDL2.dll" and .Name != "SDL2-LICENSE.txt"))' channel.json > legacy-channel.json
+            jq -c 'del(.NotesLocalized) | .Files |= map(select(.Name != "SDL2.dll" and .Name != "SDL2-LICENSE.txt"))' channel.json > legacy-channel.json
             printf '<!-- ts4-channel:%s-->\n' "$(base64 -w0 legacy-channel.json)"
             printf '<!-- ts4-channel-full:%s-->\n' "$(base64 -w0 channel.json)"
           } > release-notes.md
