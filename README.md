@@ -20,6 +20,8 @@ The public V0.2 ZIP includes the launcher and runtime. It requires Windows x64 a
 | A new menu adapted for this Tech Demo | A look at the TS4 castle map |
 | ![Play with bots or with friends in various arcade modes](docs/screenshots/arcade-modes.png) | ![Supports 1 to 4 players in Split-screen](docs/screenshots/split-screen.png) |
 | Play with bots or with friends in various arcade modes | Supports 1 to 4 players in Split-screen |
+| ![A new (fan-made) story mode mission that can be played solo or in co-op, featuring various objectives and difficulty levels.](docs/screenshots/story-mode.png) | |
+| A new (fan-made) story mode mission that can be played solo or in co-op, featuring various objectives and difficulty levels. | |
 
 ## Getting started
 
