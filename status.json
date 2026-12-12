@@ -1,0 +1,16 @@
+{
+  "url": "https://github.com/JaviRomero115/TimeSplitters-4-Recomp/releases/tag/test-2026.12.12.215913-cc03e282-e0c5f125",
+  "tagName": "test-2026.12.12.215913-cc03e282-e0c5f125",
+  "assets": [
+    {
+      "name": "TS4Launcher-GitHub.zip",
+      "size": 265241186,
+      "digest": "sha256:10a6d953b205fd3d76b8c1155eee6037019164e906be266dd49178e8d8d7138e"
+    }
+  ],
+  "commit": "910a92234b7875597d25335399d999a5fd46acdd",
+  "result": "success",
+  "run": "49026405685",
+  "diagnostic": "",
+  "windowsUpdate": "success"
+}
